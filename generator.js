@@ -1,4 +1,4 @@
-/* Your Content Vibe — MOCK text generator (prototype v4: posts, carousels, ideas, campaigns, audience + voice profile).
+/* Your Content Vibe — MOCK text generator (prototype v4: posts, carousels, ideas, campaigns, audience, ideal-client profile + voice).
  * Brand-voice templates + a seeded random picker. No AI, no network, no keys.
  * Runs the same way in the browser (offline demo) and in server.js (/api/generate).
  * The real AI swap-in point is server.js -> generateWithAI(); the response shape stays the same. */
@@ -76,20 +76,26 @@
   function audView(kit) {
     const a = kit && kit.audience && typeof kit.audience === 'object' ? kit.audience : null; if (!a) return null;
     const first = a.clients && a.clients[0] && a.clients[0].name;
-    const v = { clients: pluralLabel(a.idealClient || first || ''), pains: (a.pains || []).map(asYou).filter(Boolean), desires: (a.desires || []).map(asYou).filter(Boolean),
-      words: (a.theirWords || []).filter(Boolean), hooks: (a.hooks || []).filter(Boolean), beliefs: (a.beliefs || []).filter(Boolean), lessons: ((a.story && a.story.lessons) || []).filter(Boolean), codes: (a.codes || []).map(c => c.statement).filter(Boolean) };
-    return (v.clients || v.pains.length || v.desires.length || v.hooks.length || v.beliefs.length) ? v : null;
+    const pr = a.profile || {};
+    const v = { clients: pluralLabel(a.idealClient || pr.idealClient || first || ''), pains: (a.pains || pr.pains || []).map(asYou).filter(Boolean), desires: (a.desires || pr.desires || []).map(asYou).filter(Boolean),
+      words: (a.theirWords || pr.theirWords || []).filter(Boolean), hooks: (a.hooks || []).filter(Boolean), beliefs: (a.beliefs || []).filter(Boolean), lessons: ((a.story && a.story.lessons) || []).filter(Boolean), codes: (a.codes || []).map(c => c.statement).filter(Boolean),
+      objections: (pr.objections || []).filter(o => o && o.objection), trigger: pr.trigger || '', platforms: pr.platforms || [], statement: pr.statement || '', personaName: pr.name || '' };
+    return (v.clients || v.pains.length || v.desires.length || v.hooks.length || v.beliefs.length || v.statement || v.trigger) ? v : null;
   }
   const audHooks = (AV, goal) => {
     const L = [];
     AV.pains.slice(0, 3).forEach(p => L.push('Sound familiar? ' + p)); AV.desires.slice(0, 2).forEach(d => L.push('Here\'s what I hear a lot: ' + lowYou(d)));
     if (goal !== 'story') AV.hooks.slice(0, 3).forEach(h => L.push(h)); if (AV.clients && /educate|tip|promote|announce/.test(goal)) L.push('For ' + AV.clients + ':');
+    if (AV.trigger && /educate|tip|promote|announce/.test(goal)) L.push('You know that moment when ' + lowFirst(String(AV.trigger).replace(/\.$/, '')) + '?');
+    if (/educate|tip/.test(goal)) AV.objections.slice(0, 2).forEach(o => L.push('If you\'ve been thinking "' + String(o.objection).replace(/\.$/, '') + '":'));
     return L;
   };
   const audLine = (AV, goal, pick) => {
     if (goal === 'testimonial') return '';
     if ((goal === 'educate' || goal === 'tip') && AV.pains.length) return 'I hear this a lot from ' + (AV.clients || 'the people I work with') + ': ' + lowYou(pick(AV.pains));
+    if ((goal === 'promote' || goal === 'announce') && AV.trigger) return 'People usually reach out when ' + lowFirst(String(AV.trigger).replace(/\.$/, '')) + '.';
     if ((goal === 'promote' || goal === 'announce') && AV.desires.length) return 'This is for you if ' + lowYou(pick(AV.desires)).replace(/\.$/, '') + '.';
+    if ((goal === 'educate' || goal === 'tip') && AV.objections.length) { const o = pick(AV.objections); return 'If "' + String(o.objection).replace(/\.$/, '') + '" has been on your mind: ' + lowYou(o.answer); }
     if (goal === 'story' && (AV.lessons.length || AV.codes.length)) return 'What I keep coming back to: ' + lowFirst(pick(AV.lessons.length ? AV.lessons : AV.codes)).replace(/\.$/, '') + '.';
     if (AV.desires.length) return 'If this is you: ' + lowYou(pick(AV.desires));
     return '';
@@ -268,11 +274,11 @@
       ideas: ['Ask me anything about {svc}', 'This week\'s {v1} note for {aud}', 'What does {desire} look like for you this week?', 'A question for {aud}: what would feel easier right now?', '{motto}', 'Poll: what would you like more of, {u1} or {v2}?'] }
   ];
   const AUD_IDEAS = {
-    teach: ['If {pain}: 3 small things to try', 'Myth: "{belief}" (and what\'s true instead)', 'A {v1} 5-minute reset for {clients}'],
+    teach: ['If {pain}: 3 small things to try', 'Myth: "{belief}" (and what\'s true instead)', 'A {v1} 5-minute reset for {clients}', 'If you\'ve been thinking "{objection}"'],
     story: ['What I learned: {lesson}', 'Why I started working with {clients}'],
     proof: ['What {clients} tell me after {svc}', 'A small win from {clients} this week'],
-    offer: ['Is {svc} right for you? A quick check for {clients}', 'This is for you if {want}'],
-    connect: ['Does this sound like you? {Pain}', 'A question for {clients}: what would feel easier right now?']
+    offer: ['Is {svc} right for you? A quick check for {clients}', 'This is for you if {want}', 'For you, if you\'re at this point: {trigger}'],
+    connect: ['Does this sound like you? {Pain}', 'A question for {clients}: what would feel easier right now?', 'Can I answer this? "{objection}"']
   };
   function ideas(input, archetypes) {
     const kit = input.kit || {}, A = archetypes || {}, AV = audView(kit), a1 = A[kit.primary] || A.Sage || {}, so = splitOffer(kit.offer);
@@ -283,14 +289,14 @@
     const v1 = pick(pool), v2 = pick(pool.filter(x => x !== v1)) || 'warm', u1 = pick(pool.filter(x => x !== v1 && x !== v2)) || 'simple';
     const svc = so.service ? lowFirst(so.service) : (kit.biz || 'my work'), aud = (AV && AV.clients) || so.audience || 'you';
     const pickA = arr => arr.length ? arr[Math.floor(R() * arr.length)] : '';
-    const audVars = AV ? { clients: AV.clients || 'you', pain: lowYou(pickA(AV.pains)).replace(/\.$/, '') || 'this feels familiar', belief: (pickA(AV.beliefs) || 'it has to be hard').replace(/\.$/, ''), lesson: (pickA(AV.lessons.length ? AV.lessons : AV.codes) || 'small steps count').replace(/\.$/, ''), want: lowYou(pickA(AV.desires)).replace(/\.$/, '') || 'you want things to feel easier' } : null; if (audVars) audVars.Pain = cap(audVars.pain) + '.';
+    const audVars = AV ? { clients: AV.clients || 'you', pain: lowYou(pickA(AV.pains)).replace(/\.$/, '') || 'this feels familiar', belief: (pickA(AV.beliefs) || 'it has to be hard').replace(/\.$/, ''), lesson: (pickA(AV.lessons.length ? AV.lessons : AV.codes) || 'small steps count').replace(/\.$/, ''), want: lowYou(pickA(AV.desires)).replace(/\.$/, '') || 'you want things to feel easier', objection: (pickA(AV.objections) || {}).objection || 'I don\'t have time', trigger: (AV.trigger || 'that Sunday-night feeling').replace(/\.$/, '') } : null; if (audVars) audVars.Pain = cap(audVars.pain) + '.';
     const desire = lowFirst(a1.desire || 'ease'), motto = a1.motto || (a1.lines || [])[0] || 'Small steps count.';
     const fill = tpl => tpl.replace(/\{svc\}/g, svc).replace(/\{aud\}/g, aud).replace(/\{biz\}/g, kit.biz || 'my business').replace(/\{v1\}/g, v1).replace(/\{v2\}/g, v2).replace(/\{u1\}/g, u1).replace(/\{desire\}/g, desire).replace(/\{motto\}/g, motto)
-      .replace(/\{(clients|pain|Pain|belief|lesson|want)\}/g, (m, k) => audVars ? audVars[k] : m);
+      .replace(/\{(clients|pain|Pain|belief|lesson|want|objection|trigger)\}/g, (m, k) => audVars ? audVars[k] : m);
     const n = Math.max(3, Math.min(5, +input.pillars || 5)), per = Math.max(2, Math.min(5, +input.perPillar || 4));
     const order = ['teach', 'story', 'offer', 'proof', 'connect'].slice(0, n).sort((a, b) => ['teach', 'story', 'proof', 'offer', 'connect'].indexOf(a) - ['teach', 'story', 'proof', 'offer', 'connect'].indexOf(b));
     return { mode: 'mock', pillars: order.map(id => {
-      const P = PILLARS.find(p => p.id === id), mine = AV ? shuffle(AUD_IDEAS[id] || []).filter(t => !/\{(pain)\}/.test(t) || AV.pains.length).filter(t => !/\{belief\}/.test(t) || AV.beliefs.length).filter(t => !/\{want\}/.test(t) || AV.desires.length).filter(t => !/\{(clients)\}/.test(t) || AV.clients) : [], picks = [...mine.slice(0, 2), ...shuffle(P.ideas)].slice(0, per);
+      const P = PILLARS.find(p => p.id === id), raw = AV ? (AUD_IDEAS[id] || []).filter(t => !/\{(pain)\}/.test(t) || AV.pains.length).filter(t => !/\{belief\}/.test(t) || AV.beliefs.length).filter(t => !/\{want\}/.test(t) || AV.desires.length).filter(t => !/\{(clients)\}/.test(t) || AV.clients).filter(t => !/\{objection\}/.test(t) || AV.objections.length).filter(t => !/\{trigger\}/.test(t) || AV.trigger) : [], must = raw.filter(t => /\{(objection|trigger)\}/.test(t)), rest = shuffle(raw.filter(t => !must.includes(t))), mine = must.concat(rest), picks = [...mine.slice(0, Math.max(2, must.length)), ...shuffle(P.ideas)].slice(0, per);
       return { id, name: P.name, blurb: P.blurb, goal: P.goal, ideas: picks.map((tpl, i) => {
         const w = P.where[(i + Math.floor(R() * 3)) % P.where.length], title = cap(fill(tpl));
         const isMotto = tpl === '{motto}';
@@ -319,6 +325,8 @@
     const plats = (input.platforms && input.platforms.length ? input.platforms : ['instagram', 'tiktok', 'youtube', 'facebook']).filter(p => FORMAT_CYCLE[p]);
     const t = lowFirst(idea), beats = BEAT_SETS[days], used = {}, start = input.startDate || new Date().toISOString().slice(0, 10);
     const prefer = { tease: ['tiktok', 'instagram', 'youtube', 'facebook'], teach: ['instagram', 'youtube', 'tiktok', 'facebook'], story: ['tiktok', 'instagram', 'facebook', 'youtube'], who: ['facebook', 'instagram', 'youtube', 'tiktok'], faq: ['youtube', 'tiktok', 'facebook', 'instagram'], offer: ['instagram', 'facebook', 'tiktok', 'youtube'], last: ['instagram', 'facebook', 'tiktok', 'youtube'] };
+    const AV = audView(input.kit || {}), prefPlats = (AV && AV.platforms && AV.platforms.length) ? AV.platforms : null;
+    if (prefPlats) Object.keys(prefer).forEach(k => { prefer[k] = prefPlats.concat(prefer[k].filter(p => !prefPlats.includes(p))); });
     const load = {}; plats.forEach(p => load[p] = 0); const cap0 = Math.ceil(days / plats.length);
     const posts = beats.map((b, i) => {
       const lim = (b === 'offer' || b === 'last') ? cap0 + 1 : cap0, cands = prefer[b].filter(p => plats.includes(p));
@@ -332,5 +340,5 @@
     return { mode: 'mock', idea, days, posts };
   }
 
-  return { generate, ideas, campaign, FLAVOR, version: 'mock-3' };
+  return { generate, ideas, campaign, FLAVOR, version: 'mock-4' };
 });

@@ -5,7 +5,7 @@
 ## Where we are
 - **Find Your Frequency** and **Your Visual Vibe** are live, each with email-link sign-in and a private Kajabi entry link.
 - **Your Content Vibe** is a working local prototype (this folder): brand-kit import, photos, 7 layouts + carousels, Ideas, Campaign ZIP export, Calendar with campaign auto-fill, Due today, .ics reminders, and a local-first sync layer (Worker + D1 version written, not deployed). The writer is a mock; the real-AI path is written, not switched on.
-- The "Open in Your Content Vibe" button for Visual Vibe and "Take it to Your Content Vibe" for Find Your Frequency are ready patches, not applied (docs/YVV-HANDOFF.md, docs/FYF-HANDOFF.md). Your Content Vibe v4 already has the receivers and a one-click "Set up from your hub" first-run screen, plus audience and "Sounds like me" voice training.
+- The "Open in Your Content Vibe" button for Visual Vibe and "Take it to Your Content Vibe" for Find Your Frequency are ready patches, not applied (docs/YVV-HANDOFF.md, docs/FYF-HANDOFF.md). Your Content Vibe v4 already has the receivers and a one-click "Set up from your hub" first-run screen, plus audience, the Ideal Client Finder, and "Sounds like me" voice training.
 
 ## Accounts shared across the hub
 The three sites sit on different web addresses, so browsers will **not** share a sign-in between them. What *can* be shared is the identity: **the buyer's email**.

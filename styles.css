@@ -288,6 +288,39 @@ label.inl select{width:auto}
 .setup-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .privacy{margin:0;color:var(--muted);font-size:12.5px}
 
+/* ===== Ideal Client Finder ===== */
+.sc-wide{grid-column:1/-1}
+.icard{border:1px solid var(--gold-d);border-radius:14px;padding:12px 14px;background:linear-gradient(180deg,var(--card2),var(--card));display:flex;flex-direction:column;gap:10px}
+.icard .ic-kicker{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:500}
+.icard .ic-name{font-family:var(--head);font-size:26px;line-height:1.15;margin:0;font-weight:600}
+.icard .ic-snap{margin:0;color:var(--muted);font-size:13.5px}
+.icard .ic-line{margin:0;font-size:15.5px;font-style:italic;color:var(--ink)}
+.icard .ic-src{margin:0;color:var(--muted);font-size:12.5px}
+.icard .ic-block{display:flex;flex-direction:column;gap:6px}
+.icard .ic-block b{font-weight:500;font-size:13px;color:var(--gold)}
+.icard .ic-obj{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px dashed var(--line);padding-top:8px}
+@media(max-width:700px){.icard .ic-obj{grid-template-columns:1fr}}
+.icard .ic-obj label{margin:0}
+.ic-plats{display:flex;gap:6px;flex-wrap:wrap}
+.ic-plats button{appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:99px;padding:4px 10px;font-size:13px;cursor:pointer}
+.ic-plats button.on{border-color:var(--gold-d);background:var(--gold-d);color:var(--bg)}
+.dlg.finder{width:min(720px,95vw);padding:0;max-height:94vh;overflow:auto}
+.finder-in{padding:22px 24px 18px;display:flex;flex-direction:column;gap:14px}
+.finder-head h2{margin:0;font-size:30px}
+.fprog{display:flex;align-items:center;gap:12px;margin-top:8px}
+.fprog span{font-size:13px;color:var(--muted);white-space:nowrap}
+.fbar{flex:1;height:8px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
+.fbar i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .25s ease}
+.finder-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.love-row{display:grid;grid-template-columns:minmax(120px,.8fr) 1.4fr;gap:8px}
+@media(max-width:600px){.love-row{grid-template-columns:1fr}}
+.obj-chips, .life-chips, .plat-pick{display:flex;gap:6px;flex-wrap:wrap}
+.obj-chips button, .life-chips button, .plat-pick button{appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:99px;padding:5px 11px;font-size:13px;cursor:pointer}
+.obj-chips button.on, .life-chips button.on, .plat-pick button.on{border-color:var(--gold-d);color:var(--gold);background:transparent}
+.age-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#finderStep label, #finderReview label{display:flex;flex-direction:column;gap:4px;font-size:13.5px}
+#finderStep textarea, #finderReview textarea{min-height:4.5em}
+
 /* static preview: sync pill is informational only */
 span.sync-ind{cursor:default}
 span.sync-ind:hover{border-color:var(--line)}

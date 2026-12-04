@@ -12,6 +12,7 @@ Nothing calls a model, no key exists in this folder, and nothing is deployed.
 - Safety already in the code: request bodies are cleaned and size-capped, errors never echo provider details or keys, the key is only ever sent to the provider's own URL.
 
 - **v4:** the prompt now also carries the brand kit's **Audience** (ideal client, struggles, wants, their words, not-for list) and **voice profile** from "Sounds like me" (length, emoji, hashtags, casing, signature phrases, sign-offs, favorite and avoid words). Both are cleaned and size-capped before they enter the prompt; the output is rejected (so the mock is used) if it contains a voice avoid word. Still fake-model tested only. See docs/VOICE.md.
+- **Ideal Client Finder:** the prompt also carries the persona snapshot, the “I help…” statement, the trigger moment, objections and how to answer them, preferred platforms, and a capped copy of the questionnaire (including pasted testimonials). See docs/IDEAL-CLIENT.md.
 
 ## Zach's decisions (in this order)
 1. **Which model?**

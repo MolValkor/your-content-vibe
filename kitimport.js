@@ -21,7 +21,7 @@
     fonts: { headline: { family: 'Fraunces', weight: 500 }, body: { family: 'Lato', weight: 400 }, accent: { family: 'Lora', weight: 600 } }, audience: null, voice: null, source: 'manual' });
 
   /* ---------- Audience helpers ---------- */
-  const blankAudience = () => ({ source: '', idealClient: '', pains: [], desires: [], theirWords: [], notFor: [], beliefs: [], hooks: [], clients: [], persona: '', iam: '', keywords: [], superpowers: [], story: null, codes: [] });
+  const blankAudience = () => ({ source: '', idealClient: '', pains: [], desires: [], theirWords: [], notFor: [], beliefs: [], hooks: [], clients: [], persona: '', iam: '', keywords: [], superpowers: [], story: null, codes: [], profile: null, finder: null });
   function normAudience(a) {
     if (!a || typeof a !== 'object') return null;
     const o = blankAudience();
@@ -33,8 +33,52 @@
     o.superpowers = (Array.isArray(a.superpowers) ? a.superpowers : []).slice(0, 6).map(s => ({ title: str(s && (s.title || s), 80), description: str(s && s.description, 240) })).filter(s => s.title);
     const s = a.story; if (s && typeof s === 'object') o.story = { before: str(s.before, 700), turn: str(s.turn, 500), helped: str(s.helped, 700), after: str(s.after, 700), lessons: list(s.lessons, 200, 4) };
     o.codes = (Array.isArray(a.codes) ? a.codes : []).slice(0, 6).map(c => ({ statement: str(c && (c.statement || c.s || c), 200), challenges: str(c && (c.challenges || c.c), 200), hooks: list(c && c.hooks, 200, 3) })).filter(c => c.statement);
-    const any = o.idealClient || o.pains.length || o.desires.length || o.theirWords.length || o.clients.length || o.hooks.length || o.persona || o.beliefs.length;
+    o.profile = normProfile(a.profile); o.finder = a.finder && typeof a.finder === 'object' ? a.finder : null;
+    const any = o.idealClient || o.pains.length || o.desires.length || o.theirWords.length || o.clients.length || o.hooks.length || o.persona || o.beliefs.length || o.profile;
     return any ? o : null;
+  }
+  function normProfile(p) {
+    if (!p || typeof p !== 'object') return null;
+    const PL = ['instagram', 'tiktok', 'youtube', 'facebook'];
+    const o = { v: 1, name: str(p.name, 80), snapshot: str(p.snapshot, 160), statement: str(p.statement, 280), idealClient: str(p.idealClient, 200),
+      pains: list(p.pains, 200, 8), desires: list(p.desires, 200, 8), theirWords: list(p.theirWords, 80, 10), quoted: list(p.quoted, 140, 8), notFor: list(p.notFor, 200, 6),
+      objections: (Array.isArray(p.objections) ? p.objections : []).slice(0, 6).map(x => ({ objection: str(x && (x.objection || x), 200), answer: str(x && x.answer, 280) })).filter(x => x.objection),
+      trigger: str(p.trigger, 240), platforms: list(p.platforms, 20, 4).map(x => String(x).toLowerCase()).filter(x => PL.includes(x)),
+      ageRange: str(p.ageRange, 20), ageMid: (parseInt(p.ageMid, 10) >= 13 && parseInt(p.ageMid, 10) <= 90) ? parseInt(p.ageMid, 10) : '',
+      lifeStage: str(p.lifeStage, 40), work: str(p.work, 80), offer: str(p.offer, 200), result: str(p.result, 200) };
+    return (o.name || o.statement || o.idealClient) ? o : null;
+  }
+  function uniqAud(arr, n) { const seen = new Set(), out = []; (arr || []).forEach(x => { const k = String(x == null ? '' : x).toLowerCase(); if (x && !seen.has(k)) { seen.add(k); out.push(x); } }); return out.slice(0, n || 8); }
+  function sourceLabel(cur, inc) {
+    const s = [cur && cur.source, inc && inc.source].filter(Boolean).join(' ');
+    const fyf = /Find Your Frequency/i.test(s), icf = /Ideal Client Finder/i.test(s);
+    if (fyf && icf) return 'Ideal Client Finder + Find Your Frequency';
+    if (icf) return 'Ideal Client Finder';
+    if (fyf) return 'Find Your Frequency';
+    return (inc && inc.source) || (cur && cur.source) || '';
+  }
+  // Combine two audience objects (Ideal Client Finder + Find Your Frequency, or a re-import) without throwing either half away.
+  function mergeAudience(cur, inc) {
+    if (!inc) return normAudience(cur);
+    if (!cur) { const a = normAudience(inc); return a ? Object.assign(a, { source: sourceLabel(null, inc) || (a.source || '') }) : null; }
+    const A = cur, B = inc, pick = (b, a) => (b && (Array.isArray(b) ? b.length : (typeof b === 'object' ? (b.name || b.statement || b.before || Object.keys(b).length) : String(b).trim())) ? b : a);
+    const merged = {
+      source: sourceLabel(A, B),
+      idealClient: B.idealClient || A.idealClient,
+      pains: uniqAud([].concat(B.pains || [], A.pains || []), 8),
+      desires: uniqAud([].concat(B.desires || [], A.desires || []), 8),
+      theirWords: uniqAud([].concat(B.theirWords || [], A.theirWords || []), 12),
+      notFor: uniqAud([].concat(B.notFor || [], A.notFor || []), 6),
+      beliefs: uniqAud([].concat(B.beliefs || [], A.beliefs || []), 8),
+      hooks: uniqAud([].concat(B.hooks || [], A.hooks || []), 8),
+      clients: (B.clients && B.clients.length ? B.clients : A.clients) || [],
+      persona: B.persona || A.persona, iam: B.iam || A.iam,
+      keywords: uniqAud([].concat(B.keywords || [], A.keywords || []), 8),
+      superpowers: (B.superpowers && B.superpowers.length ? B.superpowers : A.superpowers) || [],
+      story: pick(B.story, A.story), codes: (B.codes && B.codes.length ? B.codes : A.codes) || [],
+      profile: pick(B.profile, A.profile), finder: pick(B.finder, A.finder)
+    };
+    return normAudience(merged);
   }
 
   // "Feels Monday arrive early." -> "You feel Monday arrive early."  (FYF writes its client types in the third person; posts speak to "you")
@@ -191,10 +235,10 @@
   function applyLook(cur, incoming, A) { const k = Object.assign({}, incoming); if (cur) { k.audience = incoming.audience || cur.audience || null; k.voice = incoming.voice || cur.voice || null; if (!k.handle && cur.handle) k.handle = cur.handle; } return normalizeKit(k, A); }
   // Find Your Frequency adds/replaces the audience, and fills blanks (name, business, offer) without touching the look.
   function applyAudience(cur, aud, person, A) {
-    const k = Object.assign({}, cur || blankKit()); k.audience = aud || k.audience || null;
+    const k = Object.assign({}, cur || blankKit()); k.audience = aud ? mergeAudience(k.audience, aud) : (k.audience || null);
     if (person) { if (!k.biz && person.biz) k.biz = person.biz; if (!k.person && person.name) k.person = person.name; if (!k.offer && person.offer) k.offer = person.offer; }
     return normalizeKit(k, A);
   }
   const hasLook = k => !!k && k.source && !/^(starter|manual)$/.test(k.source);
-  return { ROLES, hex6, blankKit, blankAudience, normAudience, normalizeKit, fromVibeExport, fromKitText, fromNative, fromFyfProfile, fromFyfText, parse, readHash, encodeHash, applyLook, applyAudience, hasLook, toYou, whoFromWhat, wordsFrom, b64e, b64d };
+  return { ROLES, hex6, blankKit, blankAudience, normAudience, normProfile, normalizeKit, mergeAudience, sourceLabel, fromVibeExport, fromKitText, fromNative, fromFyfProfile, fromFyfText, parse, readHash, encodeHash, applyLook, applyAudience, hasLook, toYou, whoFromWhat, wordsFrom, b64e, b64d };
 });
