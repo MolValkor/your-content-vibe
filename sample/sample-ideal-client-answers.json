@@ -1,0 +1,37 @@
+{
+  "offer": "Sound-bath evenings and small songwriting circles for burned-out public-school teachers, plus a six-week online group called Find Your Voice Again",
+  "result": "rest and find their voice again",
+  "loves": [
+    { "name": "Maya", "note": "Used to sing in the car and doesn't anymore. Wants permission, not another program." },
+    { "name": "The Sunday-Night Dreader", "note": "Feels Monday arrive on Sunday afternoon. Ready for something gentler than a productivity tip." },
+    { "name": "The Former Choir Kid", "note": "Misses making sound with other people. Comes for the circle and stays for their voice." }
+  ],
+  "notFor": [
+    "Fix-Me-Fast Seekers who want a one-session cure",
+    "Stage Chasers who want a spotlight, not a small room",
+    "Hustle Heroes who see rest as weakness"
+  ],
+  "struggles": [
+    "You used to sing in the car and don't anymore.",
+    "You feel Monday arrive on Sunday afternoon.",
+    "You miss making sound with other people."
+  ],
+  "wants": [
+    "You want permission, not another program.",
+    "You're ready for something gentler than a productivity tip.",
+    "You want a small room where nobody has to perform."
+  ],
+  "quotes": "\"I used to sing in the car and I don't anymore.\"\n\"Monday already starts on Sunday afternoon.\"\n\"I don't need another program. I need permission.\"\n\"This is the first time I've made a sound in months and nobody asked me to be good at it.\"\nI finally exhaled.",
+  "trigger": "Sunday night, when the week already feels heavy, or the week after they lose their voice over a stack of lesson plans",
+  "objections": [
+    "I don't have time",
+    "I can't sing",
+    "I've tried self-care and it didn't stick",
+    "It costs too much"
+  ],
+  "ageMin": 32,
+  "ageMax": 44,
+  "lifeStage": "mid-career",
+  "work": "public-school teacher",
+  "platforms": ["instagram", "facebook", "youtube"]
+}

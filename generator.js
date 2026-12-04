@@ -1,4 +1,4 @@
-/* Your Content Vibe — MOCK text generator (prototype v2: posts, carousels, ideas, campaigns).
+/* Your Content Vibe — MOCK text generator (prototype v4: posts, carousels, ideas, campaigns, audience, ideal-client profile + voice).
  * Brand-voice templates + a seeded random picker. No AI, no network, no keys.
  * Runs the same way in the browser (offline demo) and in server.js (/api/generate).
  * The real AI swap-in point is server.js -> generateWithAI(); the response shape stays the same. */
@@ -57,6 +57,50 @@
   function keywords(s) { return words(s.toLowerCase().replace(/[^a-z0-9\s'-]/g, ' ')).map(w => w.replace(/^['-]+|['-]+$/g, '')).filter(w => w.length > 3 && !STOP.has(w)); }
   const tag = s => '#' + String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 
+  /* ---------- voice profile (optional; voice.js) ---------- */
+  const V = (function () { try { if (typeof module === 'object' && module.exports) return require('./voice.js'); } catch (e) { /* not in Node */ } return (typeof self !== 'undefined' ? self : globalThis).CVVoice || null; })();
+
+  /* ---------- audience (from Find Your Frequency, or typed by hand) ---------- */
+  const lowYou = s => String(s || '').replace(/^You\b/, 'you');
+  function asYou(s) { // "I feel stuck." / "You feel stuck." -> "You feel stuck."
+    s = String(s || '').trim(); if (!s) return '';
+    if (/^i\b/i.test(s)) s = s.replace(/^I['’]m\b/i, "You're").replace(/^I\b/i, 'You').replace(/\bmy\b/gi, 'your').replace(/\bme\b/gi, 'you').replace(/\bmyself\b/gi, 'yourself');
+    return /[.!?]$/.test(s) ? s : s + '.';
+  }
+  function pluralLabel(s) {
+    s = trimEnd(String(s || '')).replace(/^(the|a|an|my)\s+/i, '').trim(); if (!s) return '';
+    if (/(s|people|women|men|children|folks|parents|moms|dads)$/i.test(s) || /\b(and|or|who|that|with|in)\b/i.test(s)) return /^[A-Z][a-z]/.test(s) && !/\s[A-Z]/.test(s) ? lowFirst(s) : s;
+    const w = s.split(/\s+/); let l = w.pop(); l = /[^aeiou]y$/i.test(l) ? l.slice(0, -1) + 'ies' : /(x|ch|sh|z)$/i.test(l) ? l + 'es' : l + 's'; w.push(l); const out = w.join(' ');
+    return /^[A-Z][a-z]/.test(out) && !/\s[A-Z]/.test(out) ? lowFirst(out) : out;
+  }
+  function audView(kit) {
+    const a = kit && kit.audience && typeof kit.audience === 'object' ? kit.audience : null; if (!a) return null;
+    const first = a.clients && a.clients[0] && a.clients[0].name;
+    const pr = a.profile || {};
+    const v = { clients: pluralLabel(a.idealClient || pr.idealClient || first || ''), pains: (a.pains || pr.pains || []).map(asYou).filter(Boolean), desires: (a.desires || pr.desires || []).map(asYou).filter(Boolean),
+      words: (a.theirWords || pr.theirWords || []).filter(Boolean), hooks: (a.hooks || []).filter(Boolean), beliefs: (a.beliefs || []).filter(Boolean), lessons: ((a.story && a.story.lessons) || []).filter(Boolean), codes: (a.codes || []).map(c => c.statement).filter(Boolean),
+      objections: (pr.objections || []).filter(o => o && o.objection), trigger: pr.trigger || '', platforms: pr.platforms || [], statement: pr.statement || '', personaName: pr.name || '' };
+    return (v.clients || v.pains.length || v.desires.length || v.hooks.length || v.beliefs.length || v.statement || v.trigger) ? v : null;
+  }
+  const audHooks = (AV, goal) => {
+    const L = [];
+    AV.pains.slice(0, 3).forEach(p => L.push('Sound familiar? ' + p)); AV.desires.slice(0, 2).forEach(d => L.push('Here\'s what I hear a lot: ' + lowYou(d)));
+    if (goal !== 'story') AV.hooks.slice(0, 3).forEach(h => L.push(h)); if (AV.clients && /educate|tip|promote|announce/.test(goal)) L.push('For ' + AV.clients + ':');
+    if (AV.trigger && /educate|tip|promote|announce/.test(goal)) L.push('You know that moment when ' + lowFirst(String(AV.trigger).replace(/\.$/, '')) + '?');
+    if (/educate|tip/.test(goal)) AV.objections.slice(0, 2).forEach(o => L.push('If you\'ve been thinking "' + String(o.objection).replace(/\.$/, '') + '":'));
+    return L;
+  };
+  const audLine = (AV, goal, pick) => {
+    if (goal === 'testimonial') return '';
+    if ((goal === 'educate' || goal === 'tip') && AV.pains.length) return 'I hear this a lot from ' + (AV.clients || 'the people I work with') + ': ' + lowYou(pick(AV.pains));
+    if ((goal === 'promote' || goal === 'announce') && AV.trigger) return 'People usually reach out when ' + lowFirst(String(AV.trigger).replace(/\.$/, '')) + '.';
+    if ((goal === 'promote' || goal === 'announce') && AV.desires.length) return 'This is for you if ' + lowYou(pick(AV.desires)).replace(/\.$/, '') + '.';
+    if ((goal === 'educate' || goal === 'tip') && AV.objections.length) { const o = pick(AV.objections); return 'If "' + String(o.objection).replace(/\.$/, '') + '" has been on your mind: ' + lowYou(o.answer); }
+    if (goal === 'story' && (AV.lessons.length || AV.codes.length)) return 'What I keep coming back to: ' + lowFirst(pick(AV.lessons.length ? AV.lessons : AV.codes)).replace(/\.$/, '') + '.';
+    if (AV.desires.length) return 'If this is you: ' + lowYou(pick(AV.desires));
+    return '';
+  };
+
   function splitOffer(offer) {
     const o = trimEnd(offer || '');
     const m = o.match(/^(.*?)\s+for\s+(.+)$/i);
@@ -74,16 +118,17 @@
     const pick = arr => arr[Math.floor(R() * arr.length)];
 
     const biz = kit.biz || kit.name || 'my business';
-    const so = splitOffer(kit.offer); const service = input.service ? trimEnd(input.service) : so.service, audience = so.audience;
-    const aud = audience || kit.audience || 'you';
+    const so = splitOffer(kit.offer); const AV = audView(kit);
+    const service = input.service ? trimEnd(input.service) : so.service, audience = (AV && AV.clients) || so.audience || '';
+    const aud = audience || (typeof kit.audience === 'string' ? kit.audience : '') || 'you';
     const topic = trimEnd((input.topic || '').trim()) || (service || 'something new');
     const t = lowFirst(topic), T = cap(topic);
     const goal = input.goal || 'educate';
     const platform = input.platform || 'instagram';
     const format = input.format || '';
     const vw = (kit.voiceWords && kit.voiceWords.length ? kit.voiceWords : (a1.voice || [])).filter(Boolean);
-    const avoid = [...(kit.avoidWords || []), ...(a1.avoid || [])].map(x => x.toLowerCase()).filter(Boolean);
-    const use = [...(a1.use || []), ...(a2.use || [])];
+    const avoid = [...(kit.avoidWords || []), ...(a1.avoid || []), ...((kit.voice && kit.voice.avoid) || [])].map(x => x.toLowerCase()).filter(Boolean);
+    const use = [...(kit.useWords || []), ...(a1.use || []), ...(a2.use || [])];
     // Descriptors used inside sentences are curated per archetype, plus any custom words the user typed.
     const defVoice = (a1.voice || []).join('|');
     const custom = (kit.voiceWords || []).join('|') !== defVoice ? (kit.voiceWords || []).filter(w => /^[a-z-]+$/i.test(w) && w.length < 14) : [];
@@ -115,15 +160,18 @@
 
     // ---- body building blocks ----
     const hook = pick(fl.hooks);
+    const hookL = AV ? audHooks(AV, goal) : [];   // longer, audience-aware opening lines (feed captions only)
+    const hookLong = hookL.length && R() < 0.8 ? pick(hookL) : hook;
     const bodyByGoal = {
       educate: () => `${T} comes up a lot with the people I work with${aud !== 'you' ? ', especially ' + aud : ''}, so here's the short version.\n\n• Start small. One ${u1} step is enough for today.\n• Keep it ${v1}. You don't have to do it all at once.\n• Come back to it. ${cap(u2)} beats perfect.`,
       tip: () => `One small thing that helps with ${t}: pick a single ${u1} step and do only that today.\n\nNo overhaul. Just a ${v1}, ${v2} way to begin.`,
-      promote: () => `${service ? cap(service) : 'My latest offer'}${aud !== 'you' ? ' for ' + aud : ''} is open.\n\nI built it to be ${v1} and ${v2}, so you can ${u1 === u2 ? 'start' : u1} without the overwhelm.\n\n${topic !== service ? 'What it\'s about: ' + t + '.' : ''}`.trim(),
+      promote: () => `${service ? cap(service) : 'My latest offer'}${aud !== 'you' ? ' for ' + aud : ''} is open.\n\nI built it to be ${v1} and ${v2}, so you can start without the overwhelm.\n\n${topic !== service ? 'What it\'s about: ' + t + '.' : ''}`.trim(),
       story: () => `I want to share something about ${t}.\n\nIt taught me to stay ${v1} with myself and to keep things ${u1}. Maybe it helps you too.`,
       testimonial: () => `${T}\n\nThose words mean so much. Working with ${aud !== 'you' ? aud : 'each client'} in a ${v1}, ${v2} way is why I do this.`,
       announce: () => `${T}.\n\nI'm so happy to share this with you. It's ${v1}, ${u1}, and made with ${aud !== 'you' ? aud : 'you'} in mind.`
     };
-    const body = (bodyByGoal[goal] || bodyByGoal.educate)();
+    const aLine = AV ? audLine(AV, goal, pick) : '';
+    const body = (bodyByGoal[goal] || bodyByGoal.educate)() + (aLine ? '\n\n' + aLine : '');
     const ctaLine = ({ promote: 'Tap the link in my bio to book', announce: 'Details at the link in my bio', testimonial: 'Want to work together? Message me', story: 'Share this with someone who needs it', tip: 'Save this for later', educate: 'Save this and send it to a friend' }[goal]);
     const callout = cta || ctaLine;
 
@@ -137,6 +185,7 @@
     if (kt.length > 2) addTag(kt.slice(-2).join('')); else if (kt.length > 1) addTag(kt[1]);
     (service || '').split(/\s+and\s+|,\s*/).forEach(ph => { const k = keywords(ph); if (k.length) addTag(k.slice(0, 2).join('')); });
     const ak = keywords(audience); if (ak.length) addTag(ak.slice(0, 2).join(''));
+    if (AV) AV.words.slice(0, 2).forEach(addTag);
     const cnt = { instagram: /story|reel/.test(format) ? 5 : 10, tiktok: 4, facebook: 2, youtube: 3 }[platform] || 5;
     const hashtags = tags.slice(0, cnt);
     const hashLine = hashtags.join(' ');
@@ -157,14 +206,14 @@
       const generic = [`Notice what changes, even a little.`, `Share it with someone who needs it.`];
       const pts = [...(banks[goal === 'tip' ? 'educate' : goal] || banks.educate), ...generic].slice(0, nPts);
       out.slides = [{ kind: 'cover', text: headline, sub: subline }, ...pts.map((p, i) => ({ kind: 'point', n: i + 1, text: p })), { kind: 'cta', text: cta || callout, sub: handle || biz }];
-      out.caption = `${hook}${E(emo)}\n\n${total - 2} quick ideas on ${t}. Swipe through →\n\n${closer}\n${callout}${E(emo2)}\n\n${hashLine}`;
+      out.caption = `${hookLong}${E(emo)}\n\n${total - 2} quick ideas on ${t}. Swipe through →\n\n${closer}\n${callout}${E(emo2)}\n\n${hashLine}`;
       out.notes = ['Carousels do best with a bold first slide and a clear last slide. Save-worthy tips work well here.', 'Each slide exports as a numbered PNG (1, 2, 3…).'];
     } else
     if (platform === 'instagram') {
       const short = /story|reel/.test(format);
       out.caption = short
         ? `${hook} ${headline.replace(/[:.]$/, '')}${E(emo)}\n\n${closer}\n\n${hashLine}`
-        : `${hook}${E(emo)}\n\n${body}\n\n${closer}\n${callout}${E(emo2)}\n\n${hashLine}`;
+        : `${hookLong}${E(emo)}\n\n${body}\n\n${closer}\n${callout}${E(emo2)}\n\n${hashLine}`;
       out.notes = short ? ['Reel idea: say the headline out loud in the first 2 seconds, then show the photo or a quick clip.', 'Add a "link" sticker or tell people to check your bio.'] : ['Tip: put the first line where people see it before "more". It\'s already a hook.'];
     } else if (platform === 'tiktok') {
       const cap1 = `${hook} ${t}${E(emo)} ${closer}`;
@@ -176,15 +225,26 @@
       const tt = shorten(topic, 6), ts = lowFirst(tt);
       const titles = { educate: [`${T}: a ${v1} guide`, `${tt}: a ${v1} guide`, tt], tip: [`One small shift for ${t}`, `One small shift: ${ts}`, tt], promote: [`${cap(service || topic)}${aud !== 'you' ? ' for ' + aud : ''}`, cap(service || tt)], story: [`What I learned about ${t}`, `What I learned about ${ts}`], testimonial: [`Client story: ${t}`, `Client story: ${ts}`], announce: [/^new\b/i.test(t) ? T : `New: ${t}`, /^new\b/i.test(ts) ? cap(ts) : `New: ${ts}`] }[goal] || [T];
       out.title = fits(isShort ? 52 : 60, ...(input.headline ? [cap(input.headline)] : []), ...titles) + (isShort ? ' #Shorts' : '');
-      const phrase = [topic.toLowerCase(), ...(service ? service.toLowerCase().split(/\s+and\s+|,\s*/) : []), ...kw.slice(0, 2), kit.biz && kit.biz.toLowerCase()].filter(Boolean);
+      const phrase = [topic.toLowerCase(), ...(service ? service.toLowerCase().split(/\s+and\s+|,\s*/) : []), ...kw.slice(0, 2), ...(AV ? AV.words.slice(0, 2) : []), kit.biz && kit.biz.toLowerCase()].filter(Boolean);
       out.tags = [...new Set(phrase)].slice(0, 12);
       out.description = isShort
         ? `${hook} ${t}\n\n${closer}\n\n${hashtags.slice(0, 3).join(' ')} #Shorts`
         : `${T}${E(emo)}\n\n${body.replace(/^•/gm, '–')}\n\n${closer}\n\n${callout}: [add your link here]\nFollow ${biz}${handle ? ' (' + handle + ')' : ''} for more.\n\nIn this video:\n0:00 Intro\n0:30 ${T}\n[add timestamps]\n\n${hashtags.join(' ')}`;
       out.notes = [isShort ? 'Shorts: keep it under 60 seconds and use the headline as your first line.' : 'Thumbnail: the headline above is kept to 4 words so it\'s readable when small.'];
     } else { // facebook
-      out.caption = `${hook}${E(emo)}\n\n${body.replace(/^•/gm, '–')}\n\n${closer}\n${callout}: [link]${hashtags.length ? '\n\n' + hashLine : ''}`;
+      out.caption = `${hookLong}${E(emo)}\n\n${body.replace(/^•/gm, '–')}\n\n${closer}\n${callout}: [link]${hashtags.length ? '\n\n' + hashLine : ''}`;
       out.notes = ['Facebook: posts with one clear question get more replies. Try ending with "What has helped you?"'];
+    }
+
+    // ---- "Sounds like me": nudge the writing toward the user's trained voice profile ----
+    const VP = V && kit.voice && kit.voice.on !== false && input.useVoice !== false ? V.normProfile(kit.voice) : null;
+    if (VP) {
+      const vo = { emojiOff: !emojiOn, short: platform === 'tiktok' || (platform === 'instagram' && /story|reel/.test(format)) };
+      if (platform === 'tiktok') { const parts = out.caption.split('\n'); out.caption = clip(V.restyle(parts[0], VP, R, Object.assign({ noHashtags: true }, vo)), 120) + (parts[1] ? '\n' + parts[1] : ''); }
+      else if (out.caption) out.caption = V.restyle(out.caption, VP, R, vo);
+      if (out.description) out.description = V.restyle(out.description, VP, R, vo);
+      const hs = (out.caption || out.description || '').match(/#[\w]+/g); if (hs) out.hashtags = hs;
+      out.voiceApplied = true;
     }
 
     // ---- brand voice check ----
@@ -195,6 +255,7 @@
       usedVoice: vw.filter(has),
       flagged: [...new Set(avoid)].filter(has)
     };
+    if (VP) out.voice = V.score(out.description && platform === 'youtube' ? out.description : out.caption, VP, { avoid: [...avoid], emojiOff: !emojiOn });
     return out;
   }
 
@@ -212,24 +273,34 @@
     { id: 'connect', name: 'Connect', goal: 'educate', blurb: 'Invite conversation, show your values, keep it human.', where: [['instagram', 'story', 'center'], ['tiktok', 'video', 'cover'], ['facebook', 'square', 'quote']],
       ideas: ['Ask me anything about {svc}', 'This week\'s {v1} note for {aud}', 'What does {desire} look like for you this week?', 'A question for {aud}: what would feel easier right now?', '{motto}', 'Poll: what would you like more of, {u1} or {v2}?'] }
   ];
+  const AUD_IDEAS = {
+    teach: ['If {pain}: 3 small things to try', 'Myth: "{belief}" (and what\'s true instead)', 'A {v1} 5-minute reset for {clients}', 'If you\'ve been thinking "{objection}"'],
+    story: ['What I learned: {lesson}', 'Why I started working with {clients}'],
+    proof: ['What {clients} tell me after {svc}', 'A small win from {clients} this week'],
+    offer: ['Is {svc} right for you? A quick check for {clients}', 'This is for you if {want}', 'For you, if you\'re at this point: {trigger}'],
+    connect: ['Does this sound like you? {Pain}', 'A question for {clients}: what would feel easier right now?', 'Can I answer this? "{objection}"']
+  };
   function ideas(input, archetypes) {
-    const kit = input.kit || {}, A = archetypes || {}, a1 = A[kit.primary] || A.Sage || {}, so = splitOffer(kit.offer);
+    const kit = input.kit || {}, A = archetypes || {}, AV = audView(kit), a1 = A[kit.primary] || A.Sage || {}, so = splitOffer(kit.offer);
     const R = rng(((input.seed | 0) + 1) * 104729 + (kit.biz || '').length);
     const pick = arr => arr[Math.floor(R() * arr.length)];
     const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const pool = [...new Set([...(DESC[kit.primary] || DESC.Sage), ...(DESC[kit.secondary] || [])])];
     const v1 = pick(pool), v2 = pick(pool.filter(x => x !== v1)) || 'warm', u1 = pick(pool.filter(x => x !== v1 && x !== v2)) || 'simple';
-    const svc = so.service ? lowFirst(so.service) : (kit.biz || 'my work'), aud = so.audience || 'you';
+    const svc = so.service ? lowFirst(so.service) : (kit.biz || 'my work'), aud = (AV && AV.clients) || so.audience || 'you';
+    const pickA = arr => arr.length ? arr[Math.floor(R() * arr.length)] : '';
+    const audVars = AV ? { clients: AV.clients || 'you', pain: lowYou(pickA(AV.pains)).replace(/\.$/, '') || 'this feels familiar', belief: (pickA(AV.beliefs) || 'it has to be hard').replace(/\.$/, ''), lesson: (pickA(AV.lessons.length ? AV.lessons : AV.codes) || 'small steps count').replace(/\.$/, ''), want: lowYou(pickA(AV.desires)).replace(/\.$/, '') || 'you want things to feel easier', objection: (pickA(AV.objections) || {}).objection || 'I don\'t have time', trigger: (AV.trigger || 'that Sunday-night feeling').replace(/\.$/, '') } : null; if (audVars) audVars.Pain = cap(audVars.pain) + '.';
     const desire = lowFirst(a1.desire || 'ease'), motto = a1.motto || (a1.lines || [])[0] || 'Small steps count.';
-    const fill = tpl => tpl.replace(/\{svc\}/g, svc).replace(/\{aud\}/g, aud).replace(/\{biz\}/g, kit.biz || 'my business').replace(/\{v1\}/g, v1).replace(/\{v2\}/g, v2).replace(/\{u1\}/g, u1).replace(/\{desire\}/g, desire).replace(/\{motto\}/g, motto);
+    const fill = tpl => tpl.replace(/\{svc\}/g, svc).replace(/\{aud\}/g, aud).replace(/\{biz\}/g, kit.biz || 'my business').replace(/\{v1\}/g, v1).replace(/\{v2\}/g, v2).replace(/\{u1\}/g, u1).replace(/\{desire\}/g, desire).replace(/\{motto\}/g, motto)
+      .replace(/\{(clients|pain|Pain|belief|lesson|want|objection|trigger)\}/g, (m, k) => audVars ? audVars[k] : m);
     const n = Math.max(3, Math.min(5, +input.pillars || 5)), per = Math.max(2, Math.min(5, +input.perPillar || 4));
     const order = ['teach', 'story', 'offer', 'proof', 'connect'].slice(0, n).sort((a, b) => ['teach', 'story', 'proof', 'offer', 'connect'].indexOf(a) - ['teach', 'story', 'proof', 'offer', 'connect'].indexOf(b));
     return { mode: 'mock', pillars: order.map(id => {
-      const P = PILLARS.find(p => p.id === id), picks = shuffle(P.ideas).slice(0, per);
+      const P = PILLARS.find(p => p.id === id), raw = AV ? (AUD_IDEAS[id] || []).filter(t => !/\{(pain)\}/.test(t) || AV.pains.length).filter(t => !/\{belief\}/.test(t) || AV.beliefs.length).filter(t => !/\{want\}/.test(t) || AV.desires.length).filter(t => !/\{(clients)\}/.test(t) || AV.clients).filter(t => !/\{objection\}/.test(t) || AV.objections.length).filter(t => !/\{trigger\}/.test(t) || AV.trigger) : [], must = raw.filter(t => /\{(objection|trigger)\}/.test(t)), rest = shuffle(raw.filter(t => !must.includes(t))), mine = must.concat(rest), picks = [...mine.slice(0, Math.max(2, must.length)), ...shuffle(P.ideas)].slice(0, per);
       return { id, name: P.name, blurb: P.blurb, goal: P.goal, ideas: picks.map((tpl, i) => {
         const w = P.where[(i + Math.floor(R() * 3)) % P.where.length], title = cap(fill(tpl));
         const isMotto = tpl === '{motto}';
-        return { id: id + '-' + i, pillar: id, title, goal: isMotto ? 'educate' : P.goal, platform: isMotto ? 'instagram' : w[0], format: isMotto ? 'feed-1x1' : w[1], layout: isMotto ? 'quote' : w[2] };
+        return { id: id + '-' + i, pillar: id, title, audience: mine.includes(tpl), goal: isMotto ? 'educate' : P.goal, platform: isMotto ? 'instagram' : w[0], format: isMotto ? 'feed-1x1' : w[1], layout: isMotto ? 'quote' : w[2] };
       }) };
     }) };
   }
@@ -254,6 +325,8 @@
     const plats = (input.platforms && input.platforms.length ? input.platforms : ['instagram', 'tiktok', 'youtube', 'facebook']).filter(p => FORMAT_CYCLE[p]);
     const t = lowFirst(idea), beats = BEAT_SETS[days], used = {}, start = input.startDate || new Date().toISOString().slice(0, 10);
     const prefer = { tease: ['tiktok', 'instagram', 'youtube', 'facebook'], teach: ['instagram', 'youtube', 'tiktok', 'facebook'], story: ['tiktok', 'instagram', 'facebook', 'youtube'], who: ['facebook', 'instagram', 'youtube', 'tiktok'], faq: ['youtube', 'tiktok', 'facebook', 'instagram'], offer: ['instagram', 'facebook', 'tiktok', 'youtube'], last: ['instagram', 'facebook', 'tiktok', 'youtube'] };
+    const AV = audView(input.kit || {}), prefPlats = (AV && AV.platforms && AV.platforms.length) ? AV.platforms : null;
+    if (prefPlats) Object.keys(prefer).forEach(k => { prefer[k] = prefPlats.concat(prefer[k].filter(p => !prefPlats.includes(p))); });
     const load = {}; plats.forEach(p => load[p] = 0); const cap0 = Math.ceil(days / plats.length);
     const posts = beats.map((b, i) => {
       const lim = (b === 'offer' || b === 'last') ? cap0 + 1 : cap0, cands = prefer[b].filter(p => plats.includes(p));
@@ -267,5 +340,5 @@
     return { mode: 'mock', idea, days, posts };
   }
 
-  return { generate, ideas, campaign, FLAVOR, version: 'mock-2' };
+  return { generate, ideas, campaign, FLAVOR, version: 'mock-4' };
 });

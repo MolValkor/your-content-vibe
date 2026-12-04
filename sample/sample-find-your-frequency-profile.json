@@ -1,0 +1,105 @@
+{
+ "format": "your-content-vibe-fyf",
+ "v": 1,
+ "source": "find-your-frequency",
+ "person": {
+  "name": "Rae",
+  "biz": "Lumen & Loam Studio",
+  "what": "I run sound-bath evenings and small songwriting circles for burned-out public-school teachers, plus a six-week online group called Find Your Voice Again. I used to teach 4th-grade music.",
+  "offer": "Find Your Voice Again: a six-week online group, plus sound-bath evenings and small songwriting circles"
+ },
+ "blueprint": {
+  "persona": "The Bonfire Host",
+  "iam": "I am the warm, direct voice that pulls tired people into the circle and reminds them they're allowed to rest.",
+  "keywords": [
+   "warm",
+   "direct",
+   "permission-giving",
+   "communal",
+   "unhurried"
+  ],
+  "superpowers": [
+   {
+    "title": "Permission Giver",
+    "description": "You tell people what's allowed, and they exhale."
+   },
+   {
+    "title": "Warm Directness",
+    "description": "Kind, never vague."
+   },
+   {
+    "title": "Small-Room Alchemy",
+    "description": "Six folding chairs become a community."
+   },
+   {
+    "title": "Plain-Spoken Teacher",
+    "description": "Nine years in a classroom taught you to make things simple."
+   },
+   {
+    "title": "Sound as a Doorway",
+    "description": "You use sound to get people out of their heads first."
+   }
+  ],
+  "magnetize": [
+   {
+    "name": "The Quiet-Again Teacher",
+    "description": "Used to sing in the car and doesn't anymore. Wants permission, not another program."
+   },
+   {
+    "name": "The Sunday-Night Dreader",
+    "description": "Feels Monday arrive on Sunday afternoon. Ready for something gentler than a productivity tip."
+   },
+   {
+    "name": "The Former Choir Kid",
+    "description": "Misses making sound with other people. Comes for the circle and stays for their voice."
+   }
+  ],
+  "repel": [
+   {
+    "name": "The Fix-Me-Fast Seeker",
+    "description": "Wants a one-session cure. Your work is a practice, not a pill."
+   },
+   {
+    "name": "The Stage Chaser",
+    "description": "Wants a big audience and a spotlight, not a small room."
+   },
+   {
+    "name": "The Hustle Hero",
+    "description": "Sees rest as weakness and wants to push through."
+   }
+  ]
+ },
+ "story": {
+  "before": "I taught 4th-grade music for nine years and stopped singing in my own car without noticing.",
+  "turn": "One Sunday I cried over a stack of lesson plans and realized I had gone quiet.",
+  "helped": "I started a small circle in my living room where nobody had to perform.",
+  "after": "Now I run sound-bath evenings and songwriting circles for teachers who are tired.",
+  "lessons": [
+   "Rest is a skill you can practice.",
+   "You don't need an audience to have a voice."
+  ]
+ },
+ "codes": [
+  {
+   "statement": "Rest is a skill, not a reward.",
+   "challenges": "Rest has to be earned.",
+   "hooks": [
+    "If you've been living like rest has to be earned, this one's for you."
+   ]
+  },
+  {
+   "statement": "A small room is enough.",
+   "challenges": "You need a big audience for your voice to count.",
+   "hooks": [
+    "“You need a big audience for your voice to count.” I used to believe that. I don't anymore."
+   ]
+  },
+  {
+   "statement": "Warm and direct can go together.",
+   "challenges": "Being kind means being vague.",
+   "hooks": [
+    "Most people act like being kind means being vague. I don't."
+   ]
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-/* Your Content Vibe — static browser-only preview (prototype v3, GitHub Pages). No server, no keys. */
+/* Your Content Vibe — static browser-only preview (prototype v4, GitHub Pages). No server, no keys. */
 (function () {
   'use strict';
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -18,50 +18,11 @@
   const fmt = () => fmtOf(S.platform, S.format);
 
   /* ================= brand kit ================= */
-  const blankKit = () => ({ biz: '', person: '', offer: '', handle: '', primary: 'Creator', secondary: 'Sage', voiceWords: [], avoidWords: [], colors: [
-    { role: 'main', name: 'Brand main', hex: '#5a3982' }, { role: 'accent', name: 'Accent', hex: '#f8a599' }, { role: 'deep', name: 'Dark', hex: '#222234' }, { role: 'light', name: 'Light', hex: '#f1e5d0' }],
-    fonts: { headline: { family: 'Fraunces', weight: 500 }, body: { family: 'Lato', weight: 400 }, accent: { family: 'Lora', weight: 600 } }, source: 'manual' });
-  function fromVibeExport(o) {
-    const cur = o.current || (o.directions && o.directions.find(d => d.id === o.selectedDirectionId)) || null;
-    if (!cur || !Array.isArray(cur.palette)) return null;
-    const k = blankKit(); k.person = (o.person && o.person.name) || ''; k.biz = (o.person && (o.person.biz || o.person.name)) || ''; k.offer = (o.person && o.person.offer) || '';
-    if (o.archetypes) { k.primary = o.archetypes.primary || k.primary; k.secondary = o.archetypes.secondary || k.secondary; }
-    k.colors = cur.palette.map(p => ({ role: ROLES.includes(p.role) ? p.role : 'extra', name: p.name || p.role || 'Color', hex: hex6(p.hex) })).filter(c => c.hex);
-    if (cur.fonts) for (const r of ['headline', 'body', 'accent']) if (cur.fonts[r] && cur.fonts[r].family) k.fonts[r] = { family: cur.fonts[r].family, weight: +cur.fonts[r].weight || 400 };
-    const m = cur.mockups && cur.mockups.text; k.handle = (o.handle || (m && m.handle) || '').replace(/^@/, '');
-    if (o.brandVoice) { k.voiceWords = (o.brandVoice.voice || []).slice(0, 8); k.avoidWords = (o.brandVoice.avoid || []).slice(0, 12); }
-    k.source = o.source === 'your-visual-vibe' ? 'Your Visual Vibe (sent over)' : 'Visual Vibe export'; return k;
-  }
-  function fromNative(o) { if (!o || !['content-studio-brand-kit', 'your-content-vibe-kit'].includes(o.format)) return null; const k = Object.assign(blankKit(), o); delete k.format; delete k.v; k.source = 'Saved kit'; return k; }
-  function fromKitText(t) {
-    const k = blankKit(); let hits = 0;
-    const biz = t.match(/^VISUAL VIBE\s*[·•-].*\n(.+)$/m); if (biz) { k.biz = biz[1].trim(); hits++; }
-    const off = t.match(/^Offer:\s*(.+)$/m); if (off) k.offer = off[1].trim();
-    const p1 = t.match(/Primary\s*[·•-]\s*(?:The\s+)?([A-Za-z]+)/), p2 = t.match(/Secondary\s*[·•-]\s*(?:The\s+)?([A-Za-z]+)/); if (p1) { k.primary = p1[1]; hits++; } if (p2) k.secondary = p2[1];
-    const cols = []; const re = /(#[0-9A-Fa-f]{6})\s+([^\n(]+?)\s*(?:\(([^)\n]*)\))?\s*$/gm; let m;
-    while ((m = re.exec(t))) { const rt = (m[3] || '').toLowerCase(); const role = ROLES.find(r => rt.includes(r)) || (rt.includes('signature') ? 'main' : rt.includes('button') ? 'accent' : rt.includes('background') ? 'light' : rt.includes('text') ? 'deep' : 'extra'); cols.push({ role, name: m[2].trim(), hex: m[1].toLowerCase() }); }
-    if (cols.length) { k.colors = cols; hits++; }
-    for (const [key, label] of [['headline', 'Headline'], ['body', 'Body'], ['accent', 'Accent']]) { const f = t.match(new RegExp(label + '[^\\n:]*:\\s*([^,\\n]+),\\s*weight\\s*(\\d+)', 'i')); if (f) { k.fonts[key] = { family: f[1].trim(), weight: +f[2] }; hits++; } }
-    const wl = l => t.match(new RegExp('^' + l + ':\\s*(.+)$', 'm')), clean = s => s.split(',').map(x => x.replace(/\s*\(.*?\)\s*/g, '').trim()).filter(Boolean);
-    const v = wl('VOICE'), a = wl('AVOID'); if (v) k.voiceWords = clean(v[1]); if (a) k.avoidWords = clean(a[1]);
-    k.source = 'Visual Vibe brand kit text'; return hits >= 2 ? k : null;
-  }
-  function parseKit(text) {
-    let o = null; try { o = JSON.parse(text); } catch (e) { /* plain text */ }
-    if (o) {
-      const k = fromNative(o) || fromVibeExport(o); if (k) return k;
-      if (Array.isArray(o.colors || o.palette)) { const k2 = blankKit(); k2.colors = (o.colors || o.palette).map(c => ({ role: 'extra', name: c.name || 'Color', hex: hex6(c.hex || c) })).filter(c => c.hex); k2.biz = o.biz || o.name || ''; return k2; }
-      throw new Error('That JSON isn\'t a Visual Vibe export I recognise. Try Export JSON from the Visual Vibe board or studio.');
-    }
-    const k = fromKitText(text); if (k) return k;
-    throw new Error('I couldn\'t find a brand kit in that. Paste the Visual Vibe "Export JSON" or "Copy brand kit" text.');
-  }
+  // Importers live in kitimport.js (shared with the Node tests). Real Visual Vibe backup + kit text, Find Your Frequency profile, hash hand-offs.
+  const blankKit = () => CVKit.blankKit();
+  const parseKit = text => { const r = CVKit.parse(text); if (r.kit) return r.kit; throw new Error('That is a Find Your Frequency profile, not a brand kit. Use the Find Your Frequency import.'); };
   const defaultVoice = k => { const a = S.archetypes[k.primary]; return a ? a.voice.slice() : []; };
-  function normalizeKit(k) {
-    k.voiceWords = (k.voiceWords && k.voiceWords.length) ? k.voiceWords : defaultVoice(k);
-    k.avoidWords = (k.avoidWords && k.avoidWords.length) ? k.avoidWords : ((S.archetypes[k.primary] || {}).avoid || []).slice(0, 5);
-    if (!k.colors || !k.colors.length) k.colors = blankKit().colors; k.fonts = Object.assign(blankKit().fonts, k.fonts || {}); return k;
-  }
+  function normalizeKit(k) { k = CVKit.normalizeKit(k, S.archetypes); k.voice = k.voice ? CVVoice.normProfile(k.voice) : null; return k; }
   const nowIso = () => new Date().toISOString();
   const metaOut = () => ({ kitAt: S.kitAt, prefsAt: S.prefsAt, settingsAt: S.settingsAt, tombstones: S.tombstones });
   const saveMeta = () => { try { localStorage.setItem('cvibe-meta', JSON.stringify(metaOut())); } catch (e) { /* ignore */ } };
@@ -69,10 +30,6 @@
   const saveKit = () => { try { localStorage.setItem('cvibe-kit', JSON.stringify(S.kit)); if (!S._applying) { S.kitAt = nowIso(); saveMeta(); } } catch (e) { /* ignore */ } noteChange(); };
   const savePrefs = () => { try { localStorage.setItem('cvibe-prefs', JSON.stringify(S.prefs)); if (!S._applying) S.prefsAt = nowIso(); saveMeta(); } catch (e) { /* ignore */ } noteChange(); };
   const saveCampaigns = () => { try { localStorage.setItem('cvibe-campaigns', JSON.stringify(S.campaigns)); } catch (e) { /* ignore */ } noteChange(); };
-  function readHandoff() { // Your Visual Vibe -> here: #kit=<base64url JSON>. The hash never goes to a server.
-    const m = location.hash.match(/^#kit=([A-Za-z0-9_-]+)/); if (!m) return null;
-    try { const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), bytes = Uint8Array.from(b, c => c.charCodeAt(0)); return parseKit(new TextDecoder().decode(bytes)); } catch (e) { return { error: 'The kit sent from Your Visual Vibe could not be read. Try the button again, or upload the export.' }; }
-  }
 
   /* ================= env + specs ================= */
   const photoOf = id => (S.photos.find(p => p.id === id) || {}).img || null;
@@ -97,7 +54,8 @@
   const toCsv = (head, rows) => '\ufeff' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
 
   /* ================= API (server, with in-browser fallback) ================= */
-  const kitBody = () => ({ biz: S.kit.biz, offer: S.kit.offer, handle: S.kit.handle, primary: S.kit.primary, secondary: S.kit.secondary, voiceWords: S.kit.voiceWords, avoidWords: S.kit.avoidWords });
+  const voiceOn = () => !!(S.kit && S.kit.voice && S.kit.voice.on !== false);
+  const kitBody = () => ({ biz: S.kit.biz, offer: S.kit.offer, handle: S.kit.handle, primary: S.kit.primary, secondary: S.kit.secondary, voiceWords: S.kit.voiceWords, avoidWords: S.kit.avoidWords, useWords: S.kit.useWords || [], audience: S.kit.audience || null, voice: voiceOn() ? S.kit.voice : null });
   async function api(path, body) {
     // Static preview: always use the in-browser mock writer. No server, no keys.
     S.serverMode = 'browser';
@@ -118,6 +76,7 @@
     const ids = { headline: ['fHeadFam', 'fHeadW'], body: ['fBodyFam', 'fBodyW'], accent: ['fAccFam', 'fAccW'] };
     for (const r in ids) { const f = k.fonts[r]; $('#' + ids[r][0]).innerHTML = [...new Set(fams)].sort().map(n => `<option ${n === f.family ? 'selected' : ''}>${esc(n)}</option>`).join(''); f.weight = CVRender.nearestWeight(f.family, f.weight); $('#' + ids[r][1]).innerHTML = CVRender.weightsFor(f.family).map(x => `<option ${x === f.weight ? 'selected' : ''}>${x}</option>`).join(''); }
     $('#kitStatus').textContent = (k.biz || 'Brand kit') + ' · ' + k.source; $('#kitStatus').classList.add('ok');
+    renderAudience(); renderVoice(); renderScore();
   }
   function setKit(k, msg) {
     $('#pasteBox').hidden = true; setMsg('#pasteMsg', ''); $('#kitPaste').value = '';
@@ -143,12 +102,379 @@
       $('#' + ids[0]).onchange = e => { S.kit.fonts[r].family = e.target.value; S.kit.fonts[r].weight = CVRender.nearestWeight(e.target.value, S.kit.fonts[r].weight); renderKit(); upd(); };
       $('#' + ids[1]).onchange = e => { S.kit.fonts[r].weight = +e.target.value; upd(); };
     }
-    $('#kitFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { setKit(parseKit(await f.text()), `Imported “${f.name}”. Edit anything below.`); } catch (err) { setMsg('#kitMsg', err.message, 'err'); } e.target.value = ''; };
+    $('#kitFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; await importText(await f.text(), '#kitMsg', f.name); e.target.value = ''; };
     $('#kitPasteToggle').onclick = () => { const b = $('#pasteBox'); b.hidden = !b.hidden; if (!b.hidden) $('#kitPaste').focus(); };
-    $('#kitPasteGo').onclick = () => { try { setKit(parseKit($('#kitPaste').value), 'Imported from pasted text. Edit anything below.'); } catch (err) { setMsg('#pasteMsg', err.message, 'err'); } };
-    $('#kitSample').onclick = async () => { try { setKit(parseKit(await (await fetch('sample/sample-visual-vibe-export.json')).text()), 'Loaded the sample Visual Vibe export (Wild Horizon Coaching).'); } catch (err) { setMsg('#kitMsg', 'Could not load the sample: ' + err.message, 'err'); } };
+    $('#kitPasteGo').onclick = async () => { if (await importText($('#kitPaste').value, '#pasteMsg')) { $('#pasteBox').hidden = true; $('#kitPaste').value = ''; } };
+    $('#kitSample').onclick = async () => { await importSample('sample/sample-visual-vibe-kit-lumen-loam.txt', '#kitMsg', 'the sample Visual Vibe kit (Lumen & Loam Studio)'); };
+    $('#fyfFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; await importText(await f.text(), '#kitMsg', f.name); e.target.value = ''; };
+    $('#fyfPasteToggle').onclick = () => { const b = $('#fyfPasteBox'); b.hidden = !b.hidden; if (!b.hidden) $('#fyfPaste').focus(); };
+    $('#fyfPasteGo').onclick = async () => { if (await importText($('#fyfPaste').value, '#fyfPasteMsg')) { $('#fyfPasteBox').hidden = true; $('#fyfPaste').value = ''; } };
+    $('#fyfSample').onclick = async () => { await importSample('sample/sample-find-your-frequency-profile.json', '#kitMsg', 'the sample Find Your Frequency profile (Rae, Lumen & Loam Studio)'); };
     $('#kitSave').onclick = () => { if (S.kit) download(new Blob([JSON.stringify(Object.assign({ format: 'your-content-vibe-kit', v: 1 }, S.kit), null, 1)], { type: 'application/json' }), slug(S.kit.biz || 'brand') + '-your-content-vibe-kit.json'); };
     $('#kitReset').onclick = () => { localStorage.removeItem('cvibe-kit'); setKit(blankKit(), 'Cleared. Import a Visual Vibe kit or edit the starter colors.'); };
+    bindAudience(); bindVoice(); bindSetup(); bindFinder();
+  }
+
+
+  /* ================= one-click import (Visual Vibe + Find Your Frequency) ================= */
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  function describeImport(r, k) {
+    if (r.type === 'fyf') { const a = r.audience || {}; return `Audience imported from Find Your Frequency${a.idealClient ? ': ' + a.idealClient : ''}. These are suggestions drawn from your Blueprint, so edit them to sound like your people.`; }
+    if (r.type === 'native') return `Loaded your saved kit${k.biz ? ' (' + k.biz + ')' : ''}.`;
+    return `Imported ${k.biz ? k.biz + ' ' : ''}from ${r.label}: ${plural(k.colors.length, 'color')}, 3 fonts (${k.fonts.headline.family}, ${k.fonts.accent.family}, ${k.fonts.body.family}), ${k.primary} + ${k.secondary}, and ${plural(k.voiceWords.length, 'voice word')}. Edit anything below.`;
+  }
+  function applyImportResult(r, msgSel) {
+    let k;
+    if (r.type === 'fyf') k = CVKit.applyAudience(S.kit, r.audience, r.person, S.archetypes);
+    else if (r.type === 'native') k = CVKit.applyLook(S.kit, r.kit, S.archetypes);
+    else k = CVKit.applyLook(S.kit, r.kit, S.archetypes);
+    S.ideas = null; setKit(k, ''); const text = describeImport(r, S.kit); if (msgSel) setMsg(msgSel, text, 'ok'); if (msgSel !== '#kitMsg') setMsg('#kitMsg', text, 'ok'); setupRefresh(); return text;
+  }
+  async function importText(text, msgSel, fileName) {
+    try { applyImportResult(CVKit.parse(text), msgSel); return true; }
+    catch (err) { setMsg(msgSel, (fileName ? '“' + fileName + '”: ' : '') + err.message, 'err'); return false; }
+  }
+  async function importSample(url, msgSel, what) {
+    try { const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status); const res = CVKit.parse(await r.text()); applyImportResult(res, msgSel); setMsg(msgSel, 'Loaded ' + what + '. ' + describeImport(res, S.kit), 'ok'); return true; }
+    catch (err) { setMsg(msgSel, 'Could not load the sample: ' + err.message, 'err'); return false; }
+  }
+  // Hand-offs: #kit=… (from Your Visual Vibe) and #fyf=… (from Find Your Frequency). The hash never goes to a server.
+  function handleHash() {
+    const ho = CVKit.readHash(location.hash); if (!ho) return false;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+    if (ho.error) { setMsg('#kitMsg', ho.error, 'err'); $('#cardKit').open = true; return true; }
+    S.handoff = ho.via; const text = applyImportResult(ho, '#kitMsg'); setMsg('#kitMsg', (ho.via === 'fyf' ? 'Received from Find Your Frequency. ' : 'Received from Your Visual Vibe. ') + text, 'ok');
+    $('#cardKit').open = true; if (ho.type === 'fyf') $('#cardAud').open = true; return true;
+  }
+
+  /* ================= audience ================= */
+  const lines = s => String(s || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
+  function renderAudience() {
+    const a = (S.kit && S.kit.audience) || null, set = (id, v) => { const e = $(id); if (e && document.activeElement !== e) e.value = v; };
+    set('#aIdeal', a ? a.idealClient : ''); set('#aPains', a ? a.pains.join('\n') : ''); set('#aDesires', a ? a.desires.join('\n') : ''); set('#aWords', a ? a.theirWords.join(', ') : '');
+    const st = $('#audStatus'); const label = a ? ((a.profile && a.profile.name) || a.idealClient || 'Audience set') : 'Not set';
+    st.textContent = label; st.classList.toggle('ok', !!a);
+    const more = $('#audMore'), fyf = a && /Find Your Frequency/.test(a.source || '');
+    more.hidden = !fyf; if (fyf) {
+      const bits = []; if (a.persona) bits.push(`<span>Brand persona: <b>${esc(a.persona)}</b>${a.iam ? ' · “' + esc(a.iam) + '”' : ''}</span>`);
+      if (a.keywords.length) bits.push(`<span>Energy: ${a.keywords.map(k => `<span class="pill">${esc(k)}</span>`).join(' ')}</span>`);
+      const n = [a.hooks.length && plural(a.hooks.length, 'hook'), a.beliefs.length && plural(a.beliefs.length, 'belief you challenge'), a.story && a.story.lessons.length && plural(a.story.lessons.length, 'story lesson'), a.clients.length && plural(a.clients.length, 'client type')].filter(Boolean);
+      if (n.length) bits.push(`<span>Also feeding your posts: ${n.join(', ')}.</span>`); if (a.notFor.length && !(a.profile && a.profile.notFor && a.profile.notFor.length)) bits.push(`<span>Not for: ${esc(a.notFor.map(x => x.split(':')[0]).join(', '))}</span>`);
+      more.innerHTML = `<b>From Find Your Frequency</b>` + bits.join('');
+    }
+    const card = $('#icCard');
+    if (card) {
+      if (a && a.profile) { card.hidden = false; card.innerHTML = profileCardHtml(a.profile, a.source || 'Ideal Client Finder'); }
+      else { card.hidden = true; card.innerHTML = ''; }
+    }
+  }
+  function bindAudience() {
+    const upd = () => {
+      let a = S.kit.audience; const vals = { idealClient: $('#aIdeal').value.trim(), pains: lines($('#aPains').value), desires: lines($('#aDesires').value), theirWords: splitList($('#aWords').value) };
+      if (!a) a = CVKit.blankAudience(); Object.assign(a, vals); if (!a.source) a.source = 'Typed by hand';
+      S.kit.audience = (a.idealClient || a.pains.length || a.desires.length || a.theirWords.length || a.hooks.length || a.clients.length || a.persona || a.profile) ? a : null;
+      S.ideas = null; saveKit(); const st = $('#audStatus'); st.textContent = S.kit.audience ? (a.idealClient || 'Audience set') : 'Not set'; st.classList.toggle('ok', !!S.kit.audience);
+    };
+    ['#aIdeal', '#aPains', '#aDesires', '#aWords'].forEach(id => $(id).addEventListener('input', upd));
+    $('#audClear').onclick = () => { S.kit.audience = null; S.ideas = null; saveKit(); renderAudience(); setupRefresh(); setMsg('#audMsg', 'Audience cleared.', 'ok'); };
+    $('#audFind').onclick = () => openFinder();
+    $('#icCard').addEventListener('input', onProfileEdit);
+    $('#icCard').addEventListener('click', e => {
+      const plat = e.target.closest('[data-ic-plat]'); if (plat) { toggleProfilePlat(plat.dataset.icPlat); return; }
+      if (e.target.id === 'icEdit') openFinder(true);
+      if (e.target.id === 'icClear') { if (S.kit.audience) { S.kit.audience.profile = null; S.kit.audience.finder = null; if (S.kit.audience.source) S.kit.audience.source = S.kit.audience.source.replace(/Ideal Client Finder( \+ )?/, '').replace(/^ \+ /, '') || (S.kit.audience.persona ? 'Find Your Frequency' : 'Typed by hand'); } S.ideas = null; saveKit(); renderAudience(); setupRefresh(); }
+    });
+  }
+
+  /* ================= "Sounds like me": voice training + score ================= */
+  const postsFrom = t => String(t || '').split(/\n\s*\n+/).map(x => x.trim()).filter(x => x.split(/\s+/).length >= 5);
+  const EMO = /\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu;
+  function trainVoice(text) {
+    const prior = S.kit.voice; const prof = CVVoice.analyze(postsFrom(text)); if (prior) { prof.avoid = prior.avoid || []; }
+    prof.on = true; S.kit.voice = CVVoice.normProfile(prof); saveKit(); S._retrain = false; renderVoice(); renderScore(); refreshCamp(); return S.kit.voice;
+  }
+  const vlist = (a) => (a || []).join(', ');
+  function renderVoice() {
+    const v = S.kit && S.kit.voice, st = $('#voiceStatus'); if (!v) { $('#voiceTrain').hidden = false; $('#voiceCard').hidden = true; st.textContent = 'Not trained'; st.classList.remove('ok'); $('#useVoiceWrap').hidden = true; return; }
+    st.textContent = `Trained on ${v.trainedOn} posts`; st.classList.add('ok'); $('#voiceTrain').hidden = !S._retrain; $('#voiceCard').hidden = false; $('#useVoiceWrap').hidden = false; $('#useVoice').checked = v.on !== false;
+    const stt = v.stats || {}, pill = x => `<span class="pill good">${x}</span>`;
+    const sl = (k, lbl) => `<div class="vsl"><b>${lbl}</b><input type="range" min="0" max="100" value="${v.sliders[k]}" data-vs="${k}" aria-label="${lbl} tone"><span id="vs-${k}">${v.sliders[k]}</span></div>`;
+    $('#voiceCard').innerHTML = `<div class="vcard">
+      <div class="row wrap between"><b>Your voice card</b><label class="chk"><input type="checkbox" id="vOn" ${v.on !== false ? 'checked' : ''}> Write in my voice</label></div>
+      <div class="vstats">${pill('about ' + v.sentenceWords + ' words per sentence')}${pill(stt.grade != null ? 'reads at grade ' + Math.round(stt.grade) : 'plain reading level')}${pill(v.emojiPerPost < 0.5 ? 'no emoji' : '~' + Math.max(1, Math.round(v.emojiPerPost)) + ' emoji per post')}${pill(v.hashtagsPerPost ? '~' + v.hashtagsPerPost + ' hashtags' : 'few hashtags')}${pill(v.casing === 'lower' ? 'all lowercase' : 'sentence case')}${pill({ rare: 'calm punctuation', sometimes: 'some exclamation marks', often: 'lots of exclamation marks' }[v.exclaim])}</div>
+      <p class="hint">Measured from your posts. Everything here is editable, and the writer and the score follow your changes.</p>
+      <div class="vgrid">
+        <label>Words per sentence<input type="text" inputmode="numeric" data-vf="sentenceWords" value="${v.sentenceWords}"></label>
+        <label>Emoji per post<input type="text" inputmode="decimal" data-vf="emojiPerPost" value="${v.emojiPerPost}"></label>
+        <label>Hashtags per post<input type="text" inputmode="numeric" data-vf="hashtagsPerPost" value="${v.hashtagsPerPost}"></label>
+        <label>Casing<select data-vf="casing"><option value="sentence" ${v.casing === 'sentence' ? 'selected' : ''}>Sentence case</option><option value="lower" ${v.casing === 'lower' ? 'selected' : ''}>all lowercase</option></select></label>
+        <label>Exclamation marks<select data-vf="exclaim"><option value="rare" ${v.exclaim === 'rare' ? 'selected' : ''}>Rarely</option><option value="sometimes" ${v.exclaim === 'sometimes' ? 'selected' : ''}>Sometimes</option><option value="often" ${v.exclaim === 'often' ? 'selected' : ''}>Often</option></select></label>
+        <label>Contractions (I’m, don’t)<select data-vf="contractions"><option value="1" ${v.contractions ? 'selected' : ''}>Yes</option><option value="0" ${!v.contractions ? 'selected' : ''}>Rarely</option></select></label>
+      </div>
+      <label>Favorite emoji <small>(separate with spaces)</small><input type="text" data-vf="emojiSet" value="${esc(v.emojiSet.join(' '))}"></label>
+      <label>Signature phrases <small>(comma separated)</small><input type="text" data-vf="signature" value="${esc(vlist(v.signature))}"></label>
+      <label>Sign-offs <small>(one per line)</small><textarea rows="2" data-vf="signoffs">${esc(v.signoffs.join('\n'))}</textarea></label>
+      <label>Lines you often write <small>(one per line, I may reuse them)</small><textarea rows="2" data-vf="signatureLines">${esc(v.signatureLines.join('\n'))}</textarea></label>
+      <label>Opens with <small>(comma separated)</small><input type="text" data-vf="openers" value="${esc(vlist(v.openers))}"></label>
+      <label>Favorite words <small>(comma separated)</small><input type="text" data-vf="favorites" value="${esc(vlist(v.favorites))}"></label>
+      <label>Words I never use <small>(comma separated)</small><input type="text" data-vf="avoid" value="${esc(vlist(v.avoid))}" placeholder="e.g. journey, transformative"></label>
+      <h3 style="margin:6px 0 2px">Tone</h3>
+      ${sl('casual', 'Casual')}${sl('warm', 'Warm')}${sl('energy', 'Energetic')}${sl('direct', 'Direct')}${sl('playful', 'Playful')}
+      <div class="row wrap top"><button class="btn ghost sm" id="vRetrain" type="button">Train again with new posts</button><button class="btn ghost sm" id="vRemove" type="button">Remove my voice</button></div>
+    </div>`;
+  }
+  function bindVoice() {
+    const count = () => { const n = postsFrom($('#vPosts').value).length; $('#vCount').textContent = n ? `${plural(n, 'post')} found${n < 3 ? ' (need at least 3)' : n < 5 ? ' (5 to 10 works best)' : ''}` : ''; };
+    $('#vPosts').addEventListener('input', count);
+    $('#vLearn').onclick = () => { try { const v = trainVoice($('#vPosts').value); setMsg('#vMsg', `Learned your voice from ${plural(v.trainedOn, 'post')}. New posts will sound more like you.`, 'ok'); S.generated && regen(true); } catch (e) { setMsg('#vMsg', e.message, 'err'); } };
+    $('#vSample').onclick = async () => { try { const t = await (await fetch('sample/sample-voice-posts.txt')).text(); $('#vPosts').value = t.trim(); count(); const v = trainVoice(t); setMsg('#vMsg', `Learned a voice from ${plural(v.trainedOn, 'sample post')} (Rae, a sound-bath teacher).`, 'ok'); S.generated && regen(true); } catch (e) { setMsg('#vMsg', 'Could not load the sample: ' + e.message, 'err'); } };
+    const card = $('#voiceCard'), save = () => { saveKit(); renderScore(); refreshCamp(); };
+    card.addEventListener('input', e => {
+      const v = S.kit.voice; if (!v) return; const f = e.target.dataset.vf, sl = e.target.dataset.vs;
+      if (sl) { v.sliders[sl] = +e.target.value; $('#vs-' + sl).textContent = e.target.value; return save(); }
+      if (!f) return; const val = e.target.value;
+      if (['sentenceWords', 'emojiPerPost', 'hashtagsPerPost'].includes(f)) { const n = parseFloat(val); if (!Number.isFinite(n)) return; v[f] = f === 'hashtagsPerPost' ? Math.round(n) : n; }
+      else if (f === 'casing' || f === 'exclaim') v[f] = val; else if (f === 'contractions') v[f] = val === '1';
+      else if (f === 'emojiSet') v[f] = val.match(EMO) || [];
+      else if (f === 'signoffs' || f === 'signatureLines') v[f] = lines(val); else v[f] = splitList(val);
+      save();
+    });
+    card.addEventListener('change', e => { if (e.target.id === 'vOn') { S.kit.voice.on = e.target.checked; $('#useVoice').checked = e.target.checked; saveKit(); S.generated && regen(true); } if (e.target.dataset && e.target.dataset.vf) { S.kit.voice = CVVoice.normProfile(S.kit.voice); } });
+    card.addEventListener('click', e => {
+      if (e.target.id === 'vRetrain') { S._retrain = true; renderVoice(); $('#vPosts').focus(); }
+      if (e.target.id === 'vRemove') { S.kit.voice = null; S._retrain = false; saveKit(); renderVoice(); renderScore(); refreshCamp(); setMsg('#vMsg', 'Voice removed.', 'ok'); }
+    });
+    $('#useVoice').onchange = e => { if (!S.kit.voice) return; S.kit.voice.on = e.target.checked; saveKit(); renderVoice(); S.generated && regen(true); };
+  }
+  const scoreOpts = () => ({ avoid: [...(S.kit.avoidWords || []), ...(((S.archetypes[S.kit.primary]) || {}).avoid || [])], emojiOff: !$('#emoji').checked });
+  function scoreMarkup(r, max) {
+    const cls = r.score >= 80 ? 'hi' : r.score >= 60 ? 'mid' : 'lo';
+    return { cls, html: `<div class="vs-top"><span class="vs-num" aria-label="Voice score ${r.score} out of 100">${r.score}<small>/100</small></span><div class="vs-bar" aria-hidden="true"><i style="width:${r.score}%"></i></div><span class="vs-label">${esc(r.label)}</span></div><ul>${r.reasons.slice(0, max || 6).map(x => `<li class="${x.kind}">${esc(x.text)}</li>`).join('')}</ul>` };
+  }
+  function renderScore() {
+    const el = $('#voiceScore'); if (!el || !S.kit) return; const text = $('#tCap').value.trim();
+    if (!S.kit.voice) { el.className = 'vscore'; el.innerHTML = text ? '<span>Voice score: <button type="button" class="vs-nudge" data-go="voice">train your voice</button> to see how much this sounds like you.</span>' : ''; return; }
+    if (!text) { el.className = 'vscore'; el.innerHTML = ''; return; }
+    const r = CVVoice.score(text, S.kit.voice, scoreOpts()); const m = scoreMarkup(r); el.className = 'vscore ' + m.cls; el.innerHTML = '<b style="color:var(--gold);font-weight:500">Sounds like you?</b>' + m.html;
+  }
+  function campScore(i) {
+    const card = $(`#campOut .pc[data-i="${i}"] .vscore`); if (!card) return; const p = S.camp.posts[i], text = capOf(p) || '';
+    if (!S.kit.voice || text.split(/\s+/).length < 8) { card.className = 'vscore'; card.innerHTML = ''; return; } const r = CVVoice.score(text, S.kit.voice, scoreOpts()), m = scoreMarkup(r, 3); card.className = 'vscore ' + m.cls; card.innerHTML = m.html;
+  }
+
+  /* ================= Ideal Client Finder ================= */
+  function profileCardHtml(p, src) {
+    const objs = (p.objections || []).map((o, i) => `<div class="ic-obj"><label>What they say<input data-ic-obj="${i}" data-f="objection" value="${esc(o.objection)}"></label><label>How you answer it<input data-ic-obj="${i}" data-f="answer" value="${esc(o.answer)}"></label></div>`).join('');
+    const plats = CVFinder.PLATS.map(id => `<button type="button" data-ic-plat="${id}" class="${(p.platforms || []).includes(id) ? 'on' : ''}" aria-pressed="${(p.platforms || []).includes(id)}">${esc(CVFinder.PLAT_LABEL[id])}</button>`).join('');
+    return `<div class="ic-kicker">Your ideal client</div>
+      <h3 class="ic-name" id="icNameLive">${esc(p.name || 'Your ideal client')}</h3>
+      <p class="ic-snap">${esc(p.snapshot || '')}</p>
+      <label>Name<input data-ic="name" value="${esc(p.name || '')}" autocomplete="off"></label>
+      <label>Snapshot <small>(a short picture of them)</small><input data-ic="snapshot" value="${esc(p.snapshot || '')}" autocomplete="off"></label>
+      <label>The one-line statement<textarea data-ic="statement" rows="2">${esc(p.statement || '')}</textarea></label>
+      <div class="ic-block"><b>Objections, and how you answer them</b>${objs || '<p class="hint">None yet. Run the finder or add them by typing in Your Audience.</p>'}</div>
+      <label>The moment they usually reach out<textarea data-ic="trigger" rows="2">${esc(p.trigger || '')}</textarea></label>
+      <div class="ic-block"><b>Where to reach them</b><div class="ic-plats">${plats}</div></div>
+      <label>Not for <small>(one per line)</small><textarea data-ic="notFor" rows="2">${esc((p.notFor || []).join('\n'))}</textarea></label>
+      <p class="ic-src">${src ? 'Source: ' + esc(src) + '. ' : ''}Everything here is editable.</p>
+      <div class="row wrap"><button class="btn ghost sm" id="icEdit" type="button">Edit my answers</button><button class="btn ghost sm" id="icClear" type="button">Remove this profile</button></div>`;
+  }
+  function currentProfile() { return (S.kit.audience && S.kit.audience.profile) || null; }
+  function onProfileEdit() {
+    const p = currentProfile(); if (!p) return;
+    $('#icCard').querySelectorAll('[data-ic]').forEach(el => {
+      const k = el.dataset.ic;
+      if (k === 'notFor') p.notFor = lines(el.value);
+      else p[k] = el.value;
+    });
+    const objs = [];
+    $('#icCard').querySelectorAll('[data-ic-obj]').forEach(el => {
+      const i = +el.dataset.icObj; if (!objs[i]) objs[i] = { objection: '', answer: '' };
+      objs[i][el.dataset.f] = el.value;
+    });
+    if (objs.length) p.objections = objs.filter(o => o && (o.objection || o.answer));
+    S.kit.audience.profile = CVFinder.normProfile(p) || p;
+    if (p.notFor) S.kit.audience.notFor = p.notFor.slice();
+    const live = $('#icNameLive'); if (live && document.activeElement && document.activeElement.dataset.ic === 'name') live.textContent = p.name || 'Your ideal client';
+    S.ideas = null; saveKit();
+  }
+  function toggleProfilePlat(id) {
+    const p = currentProfile(); if (!p) return;
+    const i = (p.platforms || []).indexOf(id);
+    p.platforms = (p.platforms || []).slice();
+    if (i >= 0) p.platforms.splice(i, 1); else p.platforms.push(id);
+    S.kit.audience.profile = CVFinder.normProfile(p) || p; S.ideas = null; saveKit(); renderAudience();
+  }
+  function collectFinderStep() {
+    const a = S.finderAnswers || CVFinder.blankAnswers(), step = (CVFinder.STEPS[S.finderI] || {}).id, box = $('#finderStep'); if (!box) return a;
+    const v = id => { const e = box.querySelector(id); return e ? e.value : ''; };
+    if (step === 'offer') { a.offer = v('#fOffer'); a.result = v('#fResult'); }
+    if (step === 'loves') { a.loves = [0, 1, 2].map(i => ({ name: v('#fLove' + i), note: v('#fLoveNote' + i) })); }
+    if (step === 'notFor') a.notFor = lines(v('#fNotFor'));
+    if (step === 'struggles') a.struggles = lines(v('#fStruggles'));
+    if (step === 'wants') a.wants = lines(v('#fWants'));
+    if (step === 'quotes') a.quotes = v('#fQuotes');
+    if (step === 'trigger') a.trigger = v('#fTrigger');
+    if (step === 'objections') a.objections = uniqLines(lines(v('#fObjections')));
+    if (step === 'demo') { a.ageMin = v('#fAgeMin'); a.ageMax = v('#fAgeMax'); a.lifeStage = v('#fLife'); a.work = v('#fWork'); }
+    if (step === 'platforms') a.platforms = [...box.querySelectorAll('.plat-pick button.on')].map(b => b.dataset.plat);
+    S.finderAnswers = CVFinder.normAnswers(a); return S.finderAnswers;
+  }
+  const uniqLines = arr => { const s = new Set(), o = []; arr.forEach(x => { const k = x.toLowerCase(); if (!s.has(k)) { s.add(k); o.push(x); } }); return o; };
+  function renderFinderStep() {
+    const steps = CVFinder.STEPS, i = S.finderI || 0, st = steps[i], a = S.finderAnswers || CVFinder.blankAnswers();
+    S.finderReview = false;
+    $('#finderReview').hidden = true; $('#finderStep').hidden = false; $('#finderProgWrap').hidden = false;
+    $('#finderHint').textContent = st.hint;
+    $('#finderTitle').textContent = st.title;
+    $('#finderProgLab').textContent = (i + 1) + ' of ' + steps.length;
+    $('#finderBar').style.width = (((i + 1) / steps.length) * 100) + '%';
+    $('#finderBack').disabled = i === 0; $('#finderBack').hidden = false;
+    $('#finderSkip').hidden = false; $('#finderNext').textContent = i === steps.length - 1 ? 'Build my profile' : 'Next';
+    $('#finderNext').hidden = false; $('#finderSample').hidden = false;
+    const ta = (id, rows, ph, val) => `<textarea id="${id}" rows="${rows}" placeholder="${esc(ph)}">${esc(val || '')}</textarea>`;
+    const inp = (id, ph, val) => `<input id="${id}" type="text" placeholder="${esc(ph)}" value="${esc(val || '')}" autocomplete="off">`;
+    let html = '';
+    if (st.id === 'offer') html = `<label>What you offer${inp('fOffer', 'e.g. sound-bath evenings and small songwriting circles', a.offer)}</label><label>The result people walk away with${inp('fResult', 'e.g. rest and find their voice again', a.result)}</label>`;
+    if (st.id === 'loves') html = `<p class="hint" style="margin:0">A name, a type (“the Sunday-night dreader”), or both.</p>` + [0, 1, 2].map(n => `<div class="love-row"><label>${n === 0 ? 'Name or type' : 'Another (optional)'}${inp('fLove' + n, n === 0 ? 'e.g. Maya, or “tired teachers”' : '', (a.loves[n] || {}).name)}</label><label>${n === 0 ? 'What you loved, or a quick sketch' : 'A note'}${inp('fLoveNote' + n, 'What were they like to work with?', (a.loves[n] || {}).note)}</label></div>`).join('');
+    if (st.id === 'notFor') html = `<label>Who isn’t a fit${ta('fNotFor', 5, 'One per line, e.g. people who want a one-session cure', (a.notFor || []).join('\n'))}</label>`;
+    if (st.id === 'struggles') html = `<label>What they were struggling with${ta('fStruggles', 6, 'One per line. “You feel Monday arrive on Sunday afternoon.” is a good shape.', (a.struggles || []).join('\n'))}</label>`;
+    if (st.id === 'wants') html = `<label>What they wanted instead${ta('fWants', 6, 'One per line, e.g. You want permission, not another program.', (a.wants || []).join('\n'))}</label>`;
+    if (st.id === 'quotes') html = `<label>Paste a testimonial, a DM or a review${ta('fQuotes', 8, 'Optional. I’ll only use phrases that are actually in what you paste.', a.quotes)}</label>`;
+    if (st.id === 'trigger') html = `<label>The moment they usually get in touch${ta('fTrigger', 3, 'e.g. Sunday night, when the week already feels heavy', a.trigger)}</label>`;
+    if (st.id === 'objections') {
+      const on = (a.objections || []).map(x => x.toLowerCase());
+      html = `<label>What stops them saying yes${ta('fObjections', 5, 'One per line, in their words', (a.objections || []).join('\n'))}</label>
+        <div class="obj-chips" role="group" aria-label="Common worries">${CVFinder.COMMON_OBJ.map(t => `<button type="button" data-obj="${esc(t)}" class="${on.includes(t.toLowerCase()) ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>`;
+    }
+    if (st.id === 'demo') html = `<div class="age-row"><label>Age from <small>(optional)</small><input id="fAgeMin" type="number" min="13" max="90" inputmode="numeric" placeholder="32" value="${esc(a.ageMin || '')}"></label><label>Age to<input id="fAgeMax" type="number" min="13" max="90" inputmode="numeric" placeholder="44" value="${esc(a.ageMax || '')}"></label></div>
+      <label>Life stage <small>(optional)</small><input id="fLife" type="text" list="fLifeList" placeholder="e.g. mid-career" value="${esc(a.lifeStage || '')}" autocomplete="off"></label>
+      <datalist id="fLifeList">${CVFinder.LIFE.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+      <div class="life-chips">${CVFinder.LIFE.map(t => `<button type="button" data-life="${esc(t)}" class="${(a.lifeStage || '') === t ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>
+      <label>The work they do <small>(optional)</small><input id="fWork" type="text" placeholder="e.g. public-school teacher" value="${esc(a.work || '')}" autocomplete="off"></label>`;
+    if (st.id === 'platforms') html = `<p class="hint" style="margin:0">Tap in order — the first one you pick is the priority. Tap again to remove.</p><div class="plat-pick" role="group" aria-label="Platforms">${CVFinder.PLATS.map(id => `<button type="button" data-plat="${id}" class="${(a.platforms || []).includes(id) ? 'on' : ''}">${esc(CVFinder.PLAT_LABEL[id])}${(a.platforms || []).indexOf(id) >= 0 ? ' · ' + (a.platforms.indexOf(id) + 1) : ''}</button>`).join('')}</div>`;
+    $('#finderStep').innerHTML = html;
+  }
+  function renderFinderReview(profile) {
+    S.finderReview = true; S.finderDraft = profile;
+    $('#finderStep').hidden = true; $('#finderReview').hidden = false; $('#finderProgWrap').hidden = true;
+    $('#finderTitle').textContent = 'Here’s the profile I found';
+    $('#finderHint').textContent = 'A starting point, not a verdict. Edit anything, then save it to your Audience. Persona names are made-up labels, not real people.';
+    $('#finderBack').hidden = false; $('#finderBack').disabled = false;
+    $('#finderSkip').hidden = true; $('#finderSample').hidden = true;
+    $('#finderNext').textContent = 'Save to my Audience';
+    $('#finderReview').innerHTML = `<div class="icard">${profileCardHtml(profile, 'Ideal Client Finder')}</div>`;
+    // The card's edit/remove buttons don't apply in the review (answers are behind Back; remove would be odd before save)
+    const edit = $('#finderReview #icEdit'), clr = $('#finderReview #icClear'); if (edit) edit.remove(); if (clr) clr.remove();
+  }
+  function openFinder(resume) {
+    S.finderAnswers = CVFinder.seedAnswers(S.kit);
+    S.finderI = resume && S.finderAnswers ? 0 : 0;
+    S.finderReview = false; S.finderDraft = null;
+    setMsg('#finderMsg', '');
+    renderFinderStep();
+    const dlg = $('#finderDlg'); if (!dlg.open) dlg.showModal();
+    const first = $('#finderStep input, #finderStep textarea'); if (first) first.focus({ preventScroll: true });
+  }
+  function applyFinder(answers, msgSel) {
+    const profile = CVFinder.analyze(answers, S.kit);
+    if (profile.error) { setMsg(msgSel || '#finderMsg', profile.error, 'err'); return null; }
+    S.kit.audience = CVFinder.toAudience(profile, answers, S.kit.audience);
+    if (!S.kit.offer && answers.offer) { S.kit.offer = answers.offer; renderKit(); }
+    S.ideas = null; saveKit(); renderAudience(); setupRefresh();
+    $('#cardAud').open = true;
+    return profile;
+  }
+  async function loadFinderSample(msgSel) {
+    try {
+      const ans = JSON.parse(await (await fetch('sample/sample-ideal-client-answers.json')).text());
+      const profile = applyFinder(ans, msgSel || '#finderMsg'); if (!profile) return;
+      setMsg(msgSel || '#audMsg', 'Loaded the sample (Maya, a mid-career public-school teacher). Edit anything — it’s a starting point.', 'ok');
+      if ($('#finderDlg').open) { S.finderAnswers = CVFinder.normAnswers(ans); renderFinderReview(profile); }
+      if ($('#setupDlg').open) setupRefresh();
+    } catch (e) { setMsg(msgSel || '#finderMsg', 'Could not load the sample. Check your connection and try again.', 'err'); }
+  }
+  function bindFinder() {
+    $('#finderClose').onclick = () => $('#finderDlg').close();
+    $('#finderBack').onclick = () => {
+      if (S.finderReview) { S.finderReview = false; S.finderI = CVFinder.STEPS.length - 1; renderFinderStep(); return; }
+      collectFinderStep(); if (S.finderI > 0) { S.finderI--; renderFinderStep(); }
+    };
+    $('#finderSkip').onclick = () => { collectFinderStep(); if (S.finderI < CVFinder.STEPS.length - 1) { S.finderI++; renderFinderStep(); } else $('#finderNext').click(); };
+    $('#finderNext').onclick = () => {
+      if (S.finderReview) {
+        const box = $('#finderReview');
+        // pull any edits made on the review card
+        const p = S.finderDraft || {};
+        box.querySelectorAll('[data-ic]').forEach(el => { const k = el.dataset.ic; if (k === 'notFor') p.notFor = lines(el.value); else p[k] = el.value; });
+        const objs = []; box.querySelectorAll('[data-ic-obj]').forEach(el => { const i = +el.dataset.icObj; if (!objs[i]) objs[i] = { objection: '', answer: '' }; objs[i][el.dataset.f] = el.value; });
+        if (objs.length) p.objections = objs.filter(o => o && (o.objection || o.answer));
+        const plats = [...box.querySelectorAll('[data-ic-plat].on')].map(b => b.dataset.icPlat); if (plats.length) p.platforms = plats;
+        const answers = S.finderAnswers || CVFinder.blankAnswers();
+        const saved = applyFinder(answers, '#finderMsg'); if (!saved) return;
+        if (S.kit.audience && S.kit.audience.profile) S.kit.audience.profile = CVFinder.normProfile(Object.assign({}, S.kit.audience.profile, p)) || S.kit.audience.profile;
+        if (p.notFor) S.kit.audience.notFor = p.notFor; saveKit(); renderAudience();
+        $('#finderDlg').close(); setMsg('#audMsg', 'Saved to your Audience. Ideas, hooks and captions will speak to this person.', 'ok');
+        $('#cardAud').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      collectFinderStep();
+      if (S.finderI < CVFinder.STEPS.length - 1) { S.finderI++; renderFinderStep(); return; }
+      const profile = CVFinder.analyze(S.finderAnswers, S.kit);
+      if (profile.error) { setMsg('#finderMsg', profile.error, 'err'); return; }
+      setMsg('#finderMsg', ''); renderFinderReview(profile);
+    };
+    $('#finderSample').onclick = () => loadFinderSample('#finderMsg');
+    $('#finderDlg').addEventListener('click', e => {
+      const obj = e.target.closest('[data-obj]');
+      if (obj) {
+        collectFinderStep();
+        const t = obj.dataset.obj, cur = S.finderAnswers.objections.slice(), i = cur.map(x => x.toLowerCase()).indexOf(t.toLowerCase());
+        if (i >= 0) cur.splice(i, 1); else cur.push(t);
+        S.finderAnswers.objections = cur; renderFinderStep(); return;
+      }
+      const life = e.target.closest('[data-life]');
+      if (life) { collectFinderStep(); S.finderAnswers.lifeStage = S.finderAnswers.lifeStage === life.dataset.life ? '' : life.dataset.life; renderFinderStep(); return; }
+      const plat = e.target.closest('.plat-pick [data-plat]');
+      if (plat) {
+        collectFinderStep();
+        const id = plat.dataset.plat, cur = (S.finderAnswers.platforms || []).slice(), i = cur.indexOf(id);
+        if (i >= 0) cur.splice(i, 1); else cur.push(id);
+        S.finderAnswers.platforms = cur; renderFinderStep(); return;
+      }
+      const icp = e.target.closest('#finderReview [data-ic-plat]');
+      if (icp && S.finderDraft) {
+        const id = icp.dataset.icPlat, cur = (S.finderDraft.platforms || []).slice(), i = cur.indexOf(id);
+        if (i >= 0) cur.splice(i, 1); else cur.push(id);
+        S.finderDraft.platforms = cur; icp.classList.toggle('on', i < 0); icp.setAttribute('aria-pressed', String(i < 0));
+      }
+    });
+  }
+
+  /* ================= first-run: "Set up from your hub" ================= */
+  const setupDone = () => { try { return !!localStorage.getItem('cvibe-setup'); } catch (e) { return false; } };
+  function setupRefresh() {
+    if (!S.kit) return; const vv = CVKit.hasLook(S.kit), src = (S.kit.audience && S.kit.audience.source) || '', fy = /Find Your Frequency/.test(src), ic = !!(S.kit.audience && S.kit.audience.profile);
+    $('#scVV').classList.toggle('done', vv); $('#scVVdone').hidden = !vv; $('#scFYF').classList.toggle('done', fy); $('#scFYFdone').hidden = !fy;
+    const scIC = $('#scIC'); if (scIC) { scIC.classList.toggle('done', ic); const d = $('#scICdone'); if (d) d.hidden = !ic; }
+    $('#setupDone').textContent = (vv || fy || ic) ? 'Continue to the studio →' : 'Skip for now →';
+  }
+  function openSetup() { setupRefresh(); if (!$('#setupDlg').open) $('#setupDlg').showModal(); }
+  function bindSetup() {
+    const dlg = $('#setupDlg'); dlg.addEventListener('close', () => { try { localStorage.setItem('cvibe-setup', '1'); } catch (e) { /* ignore */ } });
+    $('#setupBtn').onclick = openSetup; $('#setupDone').onclick = () => dlg.close(); $('#setupManual').onclick = () => { dlg.close(); $('#cardKit').open = true; $('#kBiz').focus(); };
+    const wire = (kind, sel) => {
+      $('#setup' + kind + 'File').onchange = async e => { const f = e.target.files[0]; if (!f) return; await importText(await f.text(), sel, f.name); e.target.value = ''; };
+      $('#setup' + kind + 'Paste').onclick = () => { const b = $('#setup' + kind + 'Box'); b.hidden = !b.hidden; if (!b.hidden) $('#setup' + kind + 'Text').focus(); };
+      $('#setup' + kind + 'Go').onclick = async () => { if (await importText($('#setup' + kind + 'Text').value, sel)) { $('#setup' + kind + 'Box').hidden = true; $('#setup' + kind + 'Text').value = ''; } };
+    };
+    wire('VV', '#setupVVMsg'); wire('FYF', '#setupFYFMsg');
+    $('#setupVVSample').onclick = () => importSample('sample/sample-visual-vibe-kit-lumen-loam.txt', '#setupVVMsg', 'the sample Visual Vibe kit (Lumen & Loam Studio)');
+    $('#setupFYFSample').onclick = () => importSample('sample/sample-find-your-frequency-profile.json', '#setupFYFMsg', 'the sample Find Your Frequency profile (Rae)');
+    $('#setupFinder').onclick = () => { openFinder(); };
+    $('#setupFinderSample').onclick = () => loadFinderSample('#setupICMsg');
+    window.addEventListener('hashchange', () => { if (handleHash()) { if (!setupDone()) openSetup(); else setupRefresh(); } });
+    document.addEventListener('click', e => { const b = e.target.closest('[data-go=voice]'); if (b) { $('#cardVoice').open = true; $('#cardVoice').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#vPosts').focus({ preventScroll: true }); } });
   }
 
   /* ================= photos + watermark ================= */
@@ -222,6 +548,7 @@
     $('#platTabs').onclick = e => { const b = e.target.closest('.tab'); if (!b) return; S.platform = b.dataset.p; S.format = PLATFORMS[S.platform].formats[0].id; S.slides = null; renderPlatform(); S.generated ? regen(true) : redraw(); };
     $('#fmtChips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; S.format = b.dataset.f; S.slides = null; renderPlatform(); S.generated ? regen(true) : redraw(); };
     ['tHead', 'tSub', 'tCta'].forEach(id => $('#' + id).addEventListener('input', redraw));
+    $('#tCap').addEventListener('input', () => { clearTimeout(S._sc); S._sc = setTimeout(renderScore, 150); }); $('#emoji').addEventListener('change', renderScore);
     $('#tTitle').addEventListener('input', () => { $('#titleCount').textContent = $('#tTitle').value.length + ' / 100 characters'; });
     $('#genBtn').onclick = () => regen(); $('#regenBtn').onclick = () => { S.seed++; regen(); }; $('#emoji').onchange = () => S.generated && regen();
     $('#frames').onchange = () => { S.slides = null; if (S.generated) regen(true); else { ensureSlides(); renderSlideUi(); redraw(); } };
@@ -251,7 +578,7 @@
     const v = o.voiceCheck || {}, used = (v.usedVoice || []).concat((v.useWords || []).filter(x => !(v.usedVoice || []).includes(x)));
     $('#voiceCheck').innerHTML = `<span>Brand voice:</span>` + (v.voiceWords || []).map(w => `<span class="pill ${(v.usedVoice || []).includes(w) ? 'good' : ''}">${esc(w)}</span>`).join('') + (used.length ? `<span>· also used:</span>${(v.useWords || []).map(w => `<span class="pill good">${esc(w)}</span>`).join('')}` : '') + ((v.flagged || []).length ? `<span>· ⚠ words you avoid:</span>${v.flagged.map(w => `<span class="pill bad">${esc(w)}</span>`).join('')}` : `<span class="pill good">no avoid-words found</span>`);
     $('#notes').innerHTML = (o.notes || []).map(n => `<li>${esc(n)}</li>`).join('');
-    $('#regenBtn').disabled = false; setMsg('#copyMsg', ''); $('#genMode').textContent = modeLabel(o);
+    $('#regenBtn').disabled = false; setMsg('#copyMsg', ''); $('#genMode').textContent = modeLabel(o); renderScore();
     if (S.format === 'carousel') renderSlideUi(); redraw();
   }
   function loadIntoCreate(o) { // o: {platform, format, layout, topic, goal, text, photoId, zoom, pan, wm}
@@ -268,7 +595,7 @@
   async function runIdeas() {
     if (!S.kit) return; $('#ideasGo').disabled = true;
     const out = await api('ideas', { kit: kitBody(), pillars: +$('#pillarN').value, seed: S.ideasSeed }); $('#ideasGo').disabled = false; S.ideas = out;
-    $('#ideasOut').innerHTML = out.pillars.map(p => `<div class="pillar"><h3>${esc(p.name)}</h3><p class="blurb">${esc(p.blurb)}</p>${p.ideas.map(i => `<div class="idea"><b>${esc(i.title)}</b><div class="meta"><span class="tagp">${esc(PLATFORMS[i.platform].label)} · ${esc(fmtOf(i.platform, i.format).label)}</span></div><div class="row wrap"><button class="btn gold sm" type="button" data-make="${i.id}">Make this post</button><button class="btn ghost sm" type="button" data-cal="${i.id}">+ Calendar</button></div></div>`).join('')}</div>`).join('');
+    $('#ideasOut').innerHTML = out.pillars.map(p => `<div class="pillar"><h3>${esc(p.name)}</h3><p class="blurb">${esc(p.blurb)}</p>${p.ideas.map(i => `<div class="idea"><b>${esc(i.title)}</b><div class="meta"><span class="tagp">${esc(PLATFORMS[i.platform].label)} · ${esc(fmtOf(i.platform, i.format).label)}</span>${i.audience ? '<span class="tag-aud">for your audience</span>' : ''}</div><div class="row wrap"><button class="btn gold sm" type="button" data-make="${i.id}">Make this post</button><button class="btn ghost sm" type="button" data-cal="${i.id}">+ Calendar</button></div></div>`).join('')}</div>`).join('');
     $('#ideasGo').textContent = '↻ New ideas';
   }
   const findIdea = id => S.ideas && S.ideas.pillars.flatMap(p => p.ideas).find(i => i.id === id);
@@ -302,9 +629,9 @@
     $('#campOut').innerHTML = S.camp.posts.map((p, i) => `<div class="pc" data-i="${i}"><div class="top"><span><b>Day ${p.day}</b> · ${esc(p.label)}</span><span>${esc(p.date.slice(5))}</span></div>
       <div class="thumb-c"><canvas aria-label="Day ${p.day} design"></canvas></div>
       <div class="muted" style="font-size:12.5px">${esc(PLATFORMS[p.platform].label)} · ${esc(fmtOf(p.platform, p.format).label)}${p.text.slides ? `<span class="badge2">${p.text.slides.length} slides</span>` : ''}</div>
-      <div class="hl">${esc(p.text.headline)}</div><textarea rows="5" data-cap="${i}" aria-label="Caption day ${p.day}">${esc(capOf(p))}</textarea>
+      <div class="hl">${esc(p.text.headline)}</div><textarea rows="5" data-cap="${i}" aria-label="Caption day ${p.day}">${esc(capOf(p))}</textarea><div class="vscore" data-score="${i}" aria-live="polite"></div>
       <div class="row wrap"><button class="btn ghost sm" type="button" data-edit="${i}">Edit in Create</button></div></div>`).join('');
-    const cards = $$('#campOut .pc'); for (let i = 0; i < cards.length; i++) { const p = S.camp.posts[i]; const sp = postSpec(p); const spec = p.text.slides ? slideSpec(sp, p.text.slides, 0) : sp; await CVRender.draw(cards[i].querySelector('canvas'), spec, envFor(postPhoto(i))); }
+    const cards = $$('#campOut .pc'); for (let i = 0; i < cards.length; i++) { campScore(i); const p = S.camp.posts[i]; const sp = postSpec(p); const spec = p.text.slides ? slideSpec(sp, p.text.slides, 0) : sp; await CVRender.draw(cards[i].querySelector('canvas'), spec, envFor(postPhoto(i))); }
   }
   const refreshCamp = () => { if (S.view === 'campaign' && S.camp) renderCamp(); };
   async function exportCampaign() {
@@ -322,7 +649,7 @@
   }
   function bindCampaign() {
     $('#cStart').value = todayIso(); $('#campGo').onclick = () => runCampaign(false); $('#campAgain').onclick = () => runCampaign(true); $('#campZip').onclick = exportCampaign;
-    $('#campOut').addEventListener('input', e => { const i = e.target.dataset.cap; if (i == null) return; const p = S.camp.posts[+i]; if (p.platform === 'youtube') p.text.description = e.target.value; else p.text.caption = e.target.value; });
+    $('#campOut').addEventListener('input', e => { const i = e.target.dataset.cap; if (i == null) return; const p = S.camp.posts[+i]; if (p.platform === 'youtube') p.text.description = e.target.value; else p.text.caption = e.target.value; clearTimeout(S._cs); S._cs = setTimeout(() => campScore(+i), 150); });
     $('#campOut').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (!b) return; const i = +b.dataset.edit, p = S.camp.posts[i]; loadIntoCreate({ platform: p.platform, format: p.format, layout: p.layout, topic: p.topic, goal: p.goal, text: JSON.parse(JSON.stringify(p.text)), photoId: postPhoto(i) }); });
     $('#campSked').onclick = () => openSked();
   }
@@ -383,9 +710,13 @@
   }
   function openCalDlg(it) {
     S.calEdit = it; $('#dPlat').innerHTML = Object.entries(PLATFORMS).map(([k, p]) => `<option value="${k}" ${k === it.platform ? 'selected' : ''}>${p.label}</option>`).join('');
-    $('#dDate').value = it.date; $('#dTime').value = it.time || ''; $('#dStatus').value = it.status || 'draft'; $('#dHead').value = it.headline || ''; $('#dCap').value = it.caption || '';
+    $('#dDate').value = it.date; $('#dTime').value = it.time || ''; $('#dStatus').value = it.status || 'draft'; $('#dHead').value = it.headline || ''; $('#dCap').value = it.caption || ''; calScore();
     $('#dDel').hidden = !!it._new; $('#dOpen').hidden = !it.snap; $('#dIcs').hidden = !!it._new; $('#calDlgTitle').textContent = it._new ? 'Add to calendar' : 'Calendar item'; $('#calDlg').showModal();
     previewItem(it);
+  }
+  function calScore() {
+    const el = $('#dScore'); if (!el) return; const t = $('#dCap').value.trim(); if (!S.kit || !S.kit.voice || t.split(/\s+/).length < 8) { el.className = 'vscore sm'; el.innerHTML = ''; return; }
+    const r = CVVoice.score(t, S.kit.voice, scoreOpts()), m = scoreMarkup(r, 3); el.className = 'vscore sm ' + m.cls; el.innerHTML = m.html;
   }
   function downloadIcs(items, name) {
     const body = CVIcs.calendar(items, { name: ((S.kit && S.kit.biz) ? S.kit.biz + ' · ' : '') + 'Your Content Vibe' });
@@ -446,6 +777,7 @@
     showView('calendar');
   }
   function bindCal() {
+    $('#dCap').addEventListener('input', () => { clearTimeout(S._cc); S._cc = setTimeout(calScore, 150); });
     loadCal(); saveCal();
     $('#calPrev').onclick = () => { const c = S.calCursor; S.calMode === 'month' ? c.setMonth(c.getMonth() - 1, 1) : c.setDate(c.getDate() - 7); renderCal(); };
     $('#calNext').onclick = () => { const c = S.calCursor; S.calMode === 'month' ? c.setMonth(c.getMonth() + 1, 1) : c.setDate(c.getDate() + 7); renderCal(); };
@@ -535,7 +867,7 @@
     let saved = null; try { saved = JSON.parse(localStorage.getItem('cvibe-kit') || 'null'); } catch (e) { /* ignore */ }
     if (new URLSearchParams(location.search).has('fresh')) {
       saved = null; S.cal = []; S.campaigns = []; S.tombstones = {}; S.kitAt = ''; S.prefsAt = ''; S.settingsAt = ''; S.prefs = CVSched.normalizePrefs(); S.remind = { daily: null, items: {} };
-      try { ['cvibe-kit', 'cvibe-cal', 'cvibe-campaigns', 'cvibe-prefs', 'cvibe-meta', 'cvibe-remind', 'cvibe-sync'].forEach(k => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
+      try { ['cvibe-kit', 'cvibe-cal', 'cvibe-campaigns', 'cvibe-prefs', 'cvibe-meta', 'cvibe-remind', 'cvibe-sync', 'cvibe-setup'].forEach(k => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
       if (window.CVPhotos) await CVPhotos.clear().catch(() => {});
       S.photos.forEach(p => URL.revokeObjectURL(p.url)); S.photos = []; S.sel = null;
       saveCal(); saveCampaigns(); savePrefs();
@@ -548,10 +880,11 @@
     }
     S.kit = normalizeKit(saved && saved.colors ? saved : blankKit()); if (!saved) S.kit.source = 'starter'; renderKit();
     $('#kitStatus').classList.toggle('ok', !!saved); if (!saved) $('#kitStatus').textContent = 'Starter · import yours';
-    const ho = readHandoff(); if (ho) { history.replaceState(null, '', location.pathname + location.search); if (ho.error) setMsg('#kitMsg', ho.error, 'err'); else setKit(ho, `Brand kit received from Your Visual Vibe: ${ho.biz || 'your brand'}. Edit anything below.`); }
+    const got = handleHash(); const q = new URLSearchParams(location.search);
+    if (!setupDone() && !q.has('nosetup') && (!saved || got)) openSetup(); else setupRefresh();
     S.serverMode = 'browser';
     $('#genMode').textContent = modeLabel(); renderPrefRows($('#prefRows')); initSync(); redraw(); remindTick(); setInterval(remindTick, 30000);
-    window.__cv = { S, parseKit, setKit, regen, showView, loadIntoCreate, runCampaign, renderCal, slideSpec, specFromSnap, snapshotState, applyState, planCamp, remindTick, openSked, downloadIcs };
+    window.__cv = { S, parseKit, applyImportResult, importText, handleHash, trainVoice, renderScore, openSetup, openFinder, applyFinder, loadFinderSample, setKit, regen, showView, loadIntoCreate, runCampaign, renderCal, slideSpec, specFromSnap, snapshotState, applyState, planCamp, remindTick, openSked, downloadIcs };
   }
   boot();
 })();
