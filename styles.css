@@ -234,6 +234,60 @@ label.inl select{width:auto}
 
 [hidden]{display:none!important}
 
+/* ===== v4: one-click setup, audience, voice ===== */
+[hidden]{display:none!important}
+.grow{flex:1}
+.btn.big{padding:12px 20px;font-size:15.5px;font-weight:500}
+.imp{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg2);display:flex;flex-direction:column;gap:8px}
+.imp-h{display:flex;flex-direction:column;line-height:1.25}.imp-h b{font-family:var(--head);font-size:19px;color:var(--gold);font-weight:600}.imp-h small{color:var(--muted);font-size:12px}
+.aud-more{border:1px dashed var(--line2);border-radius:10px;padding:9px 11px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.aud-more b{color:var(--ink);font-weight:500}
+.aud-more .chips2{display:flex;gap:5px;flex-wrap:wrap}
+.vscore{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.vscore:empty{display:none}
+.vscore .vs-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vscore .vs-num{font-family:var(--head);font-size:30px;line-height:1;font-weight:600;min-width:48px}
+.vscore .vs-num small{font-size:13px;color:var(--muted);font-family:var(--body);font-weight:400}
+.vscore .vs-bar{flex:1;min-width:90px;height:8px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
+.vscore .vs-bar i{display:block;height:100%;border-radius:99px;background:var(--gold)}
+.vscore.hi .vs-num{color:var(--ok)}.vscore.hi .vs-bar i{background:#6fbf84}
+.vscore.mid .vs-num{color:var(--gold)}
+.vscore.lo .vs-num{color:var(--coral-s)}.vscore.lo .vs-bar i{background:var(--coral)}
+.vscore .vs-label{font-weight:500;color:var(--ink)}
+.vscore ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.vscore li{display:flex;gap:7px;align-items:flex-start;line-height:1.35}
+.vscore li::before{content:"•";flex:none;width:14px;text-align:center;color:var(--muted)}
+.vscore li.good::before{content:"✓";color:var(--ok)}
+.vscore li.warn::before{content:"!";color:var(--gold)}
+.vscore li.bad::before{content:"✕";color:var(--coral-s)}
+.vscore li.bad{color:var(--coral-s)}
+.vscore.sm .vs-num{font-size:22px}
+.vscore .vs-nudge{background:none;border:0;color:var(--gold);cursor:pointer;padding:0;text-decoration:underline;font-size:13px}
+.pc .vscore{margin-top:2px;font-size:12px}.pc .vscore .vs-num{font-size:20px}
+.vcard{display:flex;flex-direction:column;gap:10px}
+.vcard .vstats{display:flex;gap:6px;flex-wrap:wrap}
+.vcard .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.vcard .vsl{display:grid;grid-template-columns:78px 1fr 28px;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.vcard .vsl b{font-weight:500;color:var(--ink)}
+.vcard textarea{font-size:13.5px}
+.tag-aud{font-size:11.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--gold-d);color:var(--gold)}
+/* setup (first run) */
+.dlg.setup{width:min(920px,95vw);padding:0;border-color:var(--gold-d);max-height:94vh;overflow:auto}
+.setup-in{padding:26px 28px 20px;display:flex;flex-direction:column;gap:18px}
+.setup-head{display:flex;gap:14px;align-items:center}.setup-head .hub-mark{font-size:40px}
+.setup-head h2{font-size:34px}
+.setup-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.setup-cards{grid-template-columns:1fr}.setup-in{padding:18px}}
+.sc{border:1px solid var(--line2);border-radius:16px;padding:16px;background:linear-gradient(180deg,var(--card2),var(--card));display:flex;flex-direction:column;gap:12px}
+.sc.done{border-color:#4d7a58}
+.sc-top{display:flex;gap:12px;align-items:flex-start}
+.sc-top h3{margin:0;font-size:25px}.sc-top p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.sc-ico{font-size:30px;line-height:1}
+.sc-done{margin-left:auto;color:var(--ok);font-size:13px;border:1px solid #4d7a58;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.sc .how{margin:0;color:var(--muted);font-size:12.5px}
+.setup-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.privacy{margin:0;color:var(--muted);font-size:12.5px}
+
 /* static preview: sync pill is informational only */
 span.sync-ind{cursor:default}
 span.sync-ind:hover{border-color:var(--line)}

@@ -2,10 +2,10 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<base href="/your-content-vibe/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Your Content Vibe · Content Creation Studio</title>
-<base href="/your-content-vibe/">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%2315100c%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%279%27 fill=%27none%27 stroke=%27%23caac81%27 stroke-width=%273%27/%3E%3Cpath d=%27M16 7a9 9 0 0 0 0 18z%27 fill=%27%23caac81%27/%3E%3C/svg%3E">
@@ -21,6 +21,7 @@
       <a class="here" href="#" aria-current="page"><span>Your Content Vibe</span><small>Content Creation Studio</small></a>
     </nav>
     <div class="hub-end">
+      <button type="button" class="btn ghost sm" id="setupBtn" title="Bring in your brand from Your Visual Vibe and Find Your Frequency">✦ Set up from hub</button>
       <span class="sync-ind off" id="syncBtn" title="Account sync is coming soon. Your kit, photos and calendar stay on this device.">
         <span class="dot" id="syncDot" aria-hidden="true"></span>
         <span id="syncLbl">On this device</span>
@@ -35,15 +36,30 @@
     <details class="card" id="cardKit" open>
       <summary><span class="step">1</span><h2>Brand kit</h2><span id="kitStatus" class="status">Not loaded</span></summary>
       <div class="card-body">
-        <p class="hint">Bring in your Visual Vibe details: colors, fonts, archetypes and voice words. Then tweak anything.</p>
-        <div class="row wrap">
-          <label class="btn" for="kitFile">Upload Visual Vibe file</label><input id="kitFile" type="file" accept=".json,.txt,application/json,text/plain" hidden>
-          <button class="btn ghost" id="kitPasteToggle" type="button">Paste export</button>
-          <button class="btn gold" id="kitSample" type="button">Use sample kit</button>
+        <p class="hint">Bring in your brand from your hub programs in one click, then tweak anything. Everything stays in your browser.</p>
+        <div class="imp">
+          <div class="imp-h"><b>Your Visual Vibe</b><small>colors · fonts · archetype · voice words</small></div>
+          <div class="row wrap">
+            <label class="btn" for="kitFile">Upload file</label><input id="kitFile" type="file" accept=".json,.txt,application/json,text/plain" hidden>
+            <button class="btn ghost" id="kitPasteToggle" type="button">Paste</button>
+            <button class="btn gold" id="kitSample" type="button">Use sample</button>
+          </div>
+          <div id="pasteBox" hidden>
+            <textarea id="kitPaste" rows="5" placeholder="Paste the Visual Vibe backup (.json) or the “Download brand kit” (.txt) text."></textarea>
+            <div class="row"><button class="btn gold sm" id="kitPasteGo" type="button">Import</button><span id="pasteMsg" class="msg" role="status"></span></div>
+          </div>
         </div>
-        <div id="pasteBox" hidden>
-          <textarea id="kitPaste" rows="5" placeholder="Paste the Visual Vibe “Export JSON”, or the “Copy brand kit” text."></textarea>
-          <div class="row"><button class="btn gold sm" id="kitPasteGo" type="button">Import</button><span id="pasteMsg" class="msg" role="status"></span></div>
+        <div class="imp">
+          <div class="imp-h"><b>Find Your Frequency</b><small>ideal client · struggles · desires · story</small></div>
+          <div class="row wrap">
+            <label class="btn" for="fyfFile">Upload file</label><input id="fyfFile" type="file" accept=".json,.txt,application/json,text/plain" hidden>
+            <button class="btn ghost" id="fyfPasteToggle" type="button">Paste</button>
+            <button class="btn gold" id="fyfSample" type="button">Use sample</button>
+          </div>
+          <div id="fyfPasteBox" hidden>
+            <textarea id="fyfPaste" rows="5" placeholder="Paste your Find Your Frequency profile (.json) here."></textarea>
+            <div class="row"><button class="btn gold sm" id="fyfPasteGo" type="button">Import</button><span id="fyfPasteMsg" class="msg" role="status"></span></div>
+          </div>
         </div>
         <div id="kitMsg" class="msg" role="status"></div>
         <div class="grid2">
@@ -73,8 +89,35 @@
       </div>
     </details>
 
+    <details class="card" id="cardAud" open>
+      <summary><span class="step">2</span><h2>Audience</h2><span id="audStatus" class="status">Not set</span></summary>
+      <div class="card-body">
+        <p class="hint">Who you write for. Posts, hooks and ideas speak to this person. Suggested from Find Your Frequency, and yours to edit.</p>
+        <div id="audMsg" class="msg" role="status"></div>
+        <label>Ideal client <small>(who they are, in plural)</small><input id="aIdeal" type="text" placeholder="e.g. burned-out public-school teachers" autocomplete="off"></label>
+        <label>Their struggles <small>(one per line, about “you”)</small><textarea id="aPains" rows="3" placeholder="You feel Monday arrive on Sunday afternoon."></textarea></label>
+        <label>What they want <small>(one per line)</small><textarea id="aDesires" rows="3" placeholder="You want permission, not another program."></textarea></label>
+        <label>Words they use <small>(comma separated)</small><input id="aWords" type="text" placeholder="e.g. burned out, quiet, permission" autocomplete="off"></label>
+        <div id="audMore" class="aud-more" hidden></div>
+        <div class="row wrap top"><button class="btn ghost sm" id="audClear" type="button">Clear audience</button></div>
+      </div>
+    </details>
+
+    <details class="card" id="cardVoice" open>
+      <summary><span class="step">3</span><h2>Your voice</h2><span id="voiceStatus" class="status">Not trained</span></summary>
+      <div class="card-body">
+        <div id="voiceTrain">
+          <p class="hint">“Sounds like me”: paste 5 to 10 of your own past posts, with a blank line between them. I learn your sentence length, emoji, phrases and tone, right here in your browser.</p>
+          <textarea id="vPosts" rows="7" placeholder="Paste a post, then a blank line, then the next post…" aria-label="Your past posts"></textarea>
+          <div class="row wrap"><button class="btn gold" id="vLearn" type="button">Learn my voice</button><button class="btn ghost" id="vSample" type="button">Use sample posts</button><span id="vCount" class="msg"></span></div>
+          <div id="vMsg" class="msg" role="status"></div>
+        </div>
+        <div id="voiceCard" hidden></div>
+      </div>
+    </details>
+
     <details class="card" id="cardPhoto" open>
-      <summary><span class="step">2</span><h2>Photos</h2><span id="photoStatus" class="status">None yet</span></summary>
+      <summary><span class="step">4</span><h2>Photos</h2><span id="photoStatus" class="status">None yet</span></summary>
       <div class="card-body">
         <div id="drop" class="drop" tabindex="0" role="button" aria-label="Add photos: drop files here or press Enter to browse">
           <div class="drop-i">⬆</div>
@@ -87,7 +130,7 @@
     </details>
 
     <details class="card" id="cardWm">
-      <summary><span class="step">3</span><h2>Logo &amp; watermark</h2><span id="wmStatus" class="status">Off</span></summary>
+      <summary><span class="step">5</span><h2>Logo &amp; watermark</h2><span id="wmStatus" class="status">Off</span></summary>
       <div class="card-body">
         <div class="grid2">
           <label>Show<select id="wmMode"><option value="none">Nothing</option><option value="handle">My @handle</option><option value="name">Business name</option><option value="logo">My logo</option></select></label>
@@ -131,6 +174,7 @@
               <button class="btn gold" id="genBtn" type="button">✦ Write my post text</button>
               <button class="btn ghost" id="regenBtn" type="button" disabled>Another version</button>
               <label class="chk"><input id="emoji" type="checkbox" checked> Emoji</label>
+              <label class="chk" id="useVoiceWrap" hidden><input id="useVoice" type="checkbox" checked> My voice</label>
             </div>
             <h3>Design</h3>
             <label>Layout<select id="layout"></select></label>
@@ -176,6 +220,7 @@
             <label><span id="capLbl">Caption</span><textarea id="tCap" rows="8"></textarea></label>
             <div id="ytTags" hidden><label>Tags <small>(comma separated)</small><input id="tTags" type="text"></label></div>
             <div id="voiceCheck" class="vc" aria-live="polite"></div>
+            <div id="voiceScore" class="vscore" aria-live="polite"></div>
             <ul id="notes" class="notes"></ul>
             <div class="row wrap">
               <button class="btn ghost sm" id="copyCap" type="button">Copy caption</button>
@@ -254,6 +299,36 @@
   </section>
 </main>
 
+<dialog id="setupDlg" class="dlg setup" aria-labelledby="setupTitle">
+  <div class="setup-in">
+    <div class="setup-head"><span class="hub-mark" aria-hidden="true">◐</span><div><h2 id="setupTitle">Set up from your hub</h2><p class="hint">Two taps and your brand is in. Your colors and fonts come from Your Visual Vibe. Your ideal client and story come from Find Your Frequency.</p></div></div>
+    <div class="setup-cards">
+      <section class="sc" id="scVV" aria-labelledby="scVVt">
+        <div class="sc-top"><span class="sc-ico" aria-hidden="true">🎨</span><div><h3 id="scVVt">Your Visual Vibe</h3><p>Colors, fonts, archetypes and voice words.</p></div><span class="sc-done" id="scVVdone" hidden>✓ Done</span></div>
+        <div class="row wrap"><label class="btn gold big" for="setupVVFile">Upload your Visual Vibe file</label><input id="setupVVFile" type="file" accept=".json,.txt,application/json,text/plain" hidden>
+          <button class="btn ghost" id="setupVVPaste" type="button">Paste instead</button><button class="btn ghost" id="setupVVSample" type="button">Try the sample</button></div>
+        <div id="setupVVBox" hidden><textarea id="setupVVText" rows="4" placeholder="Paste the Visual Vibe backup (.json) or brand kit (.txt)"></textarea><div class="row"><button class="btn gold sm" id="setupVVGo" type="button">Import</button></div></div>
+        <p class="msg" id="setupVVMsg" role="status"></p>
+        <p class="how">In Visual Vibe, open your board and choose <b>Export</b>, then <b>Backup file (.json)</b> or <b>Download brand kit (.txt)</b>. Or use its <b>Open in Your Content Vibe</b> button.</p>
+      </section>
+      <section class="sc" id="scFYF" aria-labelledby="scFYFt">
+        <div class="sc-top"><span class="sc-ico" aria-hidden="true">📡</span><div><h3 id="scFYFt">Find Your Frequency</h3><p>Ideal client, struggles, desires and your story.</p></div><span class="sc-done" id="scFYFdone" hidden>✓ Done</span></div>
+        <div class="row wrap"><label class="btn gold big" for="setupFYFFile">Upload your Frequency profile</label><input id="setupFYFFile" type="file" accept=".json,.txt,application/json,text/plain" hidden>
+          <button class="btn ghost" id="setupFYFPaste" type="button">Paste instead</button><button class="btn ghost" id="setupFYFSample" type="button">Try the sample</button></div>
+        <div id="setupFYFBox" hidden><textarea id="setupFYFText" rows="4" placeholder="Paste your Find Your Frequency profile (.json)"></textarea><div class="row"><button class="btn gold sm" id="setupFYFGo" type="button">Import</button></div></div>
+        <p class="msg" id="setupFYFMsg" role="status"></p>
+        <p class="how">In Find Your Frequency, finish your Blueprint, then choose <b>Download</b> and <b>Take it to Your Content Vibe</b>.</p>
+      </section>
+    </div>
+    <div class="setup-foot">
+      <button class="btn ghost" id="setupManual" type="button">Set up by hand instead</button>
+      <span class="grow"></span>
+      <button class="btn gold" id="setupDone" type="button">Continue to the studio →</button>
+    </div>
+    <p class="privacy">Private by design: files are read in your browser and saved on this device only. Nothing is uploaded. A hand-off link carries your kit after the <b>#</b>, which is never sent to any server.</p>
+  </div>
+</dialog>
+
 <dialog id="calDlg" class="dlg" aria-labelledby="calDlgTitle">
   <form method="dialog" id="calForm">
     <h2 id="calDlgTitle">Calendar item</h2>
@@ -261,6 +336,7 @@
     <div class="grid2"><label>Platform<select id="dPlat"></select></label><label>Status<select id="dStatus"><option value="idea">Idea</option><option value="draft">Draft</option><option value="ready">Ready</option><option value="posted">Posted</option></select></label></div>
     <label>Headline / title<input id="dHead" type="text"></label>
     <label>Caption / notes<textarea id="dCap" rows="6"></textarea></label>
+    <div id="dScore" class="vscore sm" aria-live="polite"></div>
     <div id="dPrevWrap" class="dprev" hidden>
       <canvas id="dPrev" width="360" height="360" aria-label="Post preview"></canvas>
       <p id="dPhotoNote" class="msg" role="status"></p>
@@ -288,9 +364,9 @@
   </form>
 </dialog>
 
-
-
-<footer class="foot">Preview / prototype — Your Content Vibe v3, a static demo on Zach's dev site. Photos, kit and calendar stay in this browser. Text is a labeled mock writer. Account sync is coming soon. Not the live product.</footer>
+<footer class="foot">Preview / prototype — Your Content Vibe v4, a static demo on Zach's dev site. Photos, kit, voice samples and calendar stay in this browser. Text is a labeled mock writer. Account sync is coming soon. Not the live product.</footer>
+<script src="kitimport.js"></script>
+<script src="voice.js"></script>
 <script src="generator.js"></script>
 <script src="render.js"></script>
 <script src="zip.js"></script>
