@@ -1,0 +1,61 @@
+{
+ "format": "content-studio-brand-kit",
+ "v": 1,
+ "biz": "Wild Horizon Coaching",
+ "person": "Maya",
+ "offer": "Reiki sessions and energy healing for busy moms",
+ "handle": "wildhorizoncoaching",
+ "primary": "Lover",
+ "secondary": "Innocent",
+ "voiceWords": [
+  "sensual",
+  "empathetic",
+  "soothing"
+ ],
+ "avoidWords": [
+  "clinical",
+  "cold",
+  "cheap"
+ ],
+ "colors": [
+  {
+   "role": "main",
+   "name": "Forest",
+   "hex": "#14562a"
+  },
+  {
+   "role": "deep",
+   "name": "Midnight",
+   "hex": "#222234"
+  },
+  {
+   "role": "accent",
+   "name": "Coral",
+   "hex": "#f8a599"
+  },
+  {
+   "role": "support",
+   "name": "Aubergine",
+   "hex": "#5a3982"
+  },
+  {
+   "role": "light",
+   "name": "Cream",
+   "hex": "#f1e5d0"
+  }
+ ],
+ "fonts": {
+  "headline": {
+   "family": "Fraunces",
+   "weight": 500
+  },
+  "body": {
+   "family": "Lato",
+   "weight": 400
+  },
+  "accent": {
+   "family": "Lora",
+   "weight": 600
+  }
+ }
+}

@@ -1,0 +1,557 @@
+/* Your Content Vibe — static browser-only preview (prototype v3, GitHub Pages). No server, no keys. */
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const { PLATFORMS, LAYOUTS, fmtOf, roles, hex6 } = CVRender;
+  const ROLES = ['main', 'accent', 'support', 'deep', 'light', 'extra'];
+  const S = { kit: null, archetypes: {}, fontList: [], photos: [], sel: null, platform: 'instagram', format: 'feed-1x1', seed: 0, generated: null, serverMode: 'checking',
+    view: 'create', slides: null, slideIdx: 0, ideas: null, ideasSeed: 0, camp: null, campSeed: 0, campaigns: [], cal: [], calCursor: new Date(), calMode: 'month', calEdit: null,
+    wm: { mode: 'none', pos: 'br', size: 1, opacity: .85, logoUrl: null, logo: null },
+    prefs: CVSched.normalizePrefs(), prefsAt: '', kitAt: '', settingsAt: '', tombstones: {}, remind: { daily: null, items: {} }, _applying: false, syncClient: null };
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const addD = (isoS, n) => { const d = new Date(isoS + 'T12:00:00'); d.setDate(d.getDate() + n); return iso(d); };
+  const todayIso = () => iso(new Date());
+  const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'post';
+  const setMsg = (sel, t, cls) => { const e = $(sel); if (!e) return; e.textContent = t || ''; e.className = 'msg' + (cls ? ' ' + cls : ''); };
+  const splitList = s => s.split(',').map(x => x.trim()).filter(Boolean);
+  const fmt = () => fmtOf(S.platform, S.format);
+
+  /* ================= brand kit ================= */
+  const blankKit = () => ({ biz: '', person: '', offer: '', handle: '', primary: 'Creator', secondary: 'Sage', voiceWords: [], avoidWords: [], colors: [
+    { role: 'main', name: 'Brand main', hex: '#5a3982' }, { role: 'accent', name: 'Accent', hex: '#f8a599' }, { role: 'deep', name: 'Dark', hex: '#222234' }, { role: 'light', name: 'Light', hex: '#f1e5d0' }],
+    fonts: { headline: { family: 'Fraunces', weight: 500 }, body: { family: 'Lato', weight: 400 }, accent: { family: 'Lora', weight: 600 } }, source: 'manual' });
+  function fromVibeExport(o) {
+    const cur = o.current || (o.directions && o.directions.find(d => d.id === o.selectedDirectionId)) || null;
+    if (!cur || !Array.isArray(cur.palette)) return null;
+    const k = blankKit(); k.person = (o.person && o.person.name) || ''; k.biz = (o.person && (o.person.biz || o.person.name)) || ''; k.offer = (o.person && o.person.offer) || '';
+    if (o.archetypes) { k.primary = o.archetypes.primary || k.primary; k.secondary = o.archetypes.secondary || k.secondary; }
+    k.colors = cur.palette.map(p => ({ role: ROLES.includes(p.role) ? p.role : 'extra', name: p.name || p.role || 'Color', hex: hex6(p.hex) })).filter(c => c.hex);
+    if (cur.fonts) for (const r of ['headline', 'body', 'accent']) if (cur.fonts[r] && cur.fonts[r].family) k.fonts[r] = { family: cur.fonts[r].family, weight: +cur.fonts[r].weight || 400 };
+    const m = cur.mockups && cur.mockups.text; k.handle = (o.handle || (m && m.handle) || '').replace(/^@/, '');
+    if (o.brandVoice) { k.voiceWords = (o.brandVoice.voice || []).slice(0, 8); k.avoidWords = (o.brandVoice.avoid || []).slice(0, 12); }
+    k.source = o.source === 'your-visual-vibe' ? 'Your Visual Vibe (sent over)' : 'Visual Vibe export'; return k;
+  }
+  function fromNative(o) { if (!o || !['content-studio-brand-kit', 'your-content-vibe-kit'].includes(o.format)) return null; const k = Object.assign(blankKit(), o); delete k.format; delete k.v; k.source = 'Saved kit'; return k; }
+  function fromKitText(t) {
+    const k = blankKit(); let hits = 0;
+    const biz = t.match(/^VISUAL VIBE\s*[·•-].*\n(.+)$/m); if (biz) { k.biz = biz[1].trim(); hits++; }
+    const off = t.match(/^Offer:\s*(.+)$/m); if (off) k.offer = off[1].trim();
+    const p1 = t.match(/Primary\s*[·•-]\s*(?:The\s+)?([A-Za-z]+)/), p2 = t.match(/Secondary\s*[·•-]\s*(?:The\s+)?([A-Za-z]+)/); if (p1) { k.primary = p1[1]; hits++; } if (p2) k.secondary = p2[1];
+    const cols = []; const re = /(#[0-9A-Fa-f]{6})\s+([^\n(]+?)\s*(?:\(([^)\n]*)\))?\s*$/gm; let m;
+    while ((m = re.exec(t))) { const rt = (m[3] || '').toLowerCase(); const role = ROLES.find(r => rt.includes(r)) || (rt.includes('signature') ? 'main' : rt.includes('button') ? 'accent' : rt.includes('background') ? 'light' : rt.includes('text') ? 'deep' : 'extra'); cols.push({ role, name: m[2].trim(), hex: m[1].toLowerCase() }); }
+    if (cols.length) { k.colors = cols; hits++; }
+    for (const [key, label] of [['headline', 'Headline'], ['body', 'Body'], ['accent', 'Accent']]) { const f = t.match(new RegExp(label + '[^\\n:]*:\\s*([^,\\n]+),\\s*weight\\s*(\\d+)', 'i')); if (f) { k.fonts[key] = { family: f[1].trim(), weight: +f[2] }; hits++; } }
+    const wl = l => t.match(new RegExp('^' + l + ':\\s*(.+)$', 'm')), clean = s => s.split(',').map(x => x.replace(/\s*\(.*?\)\s*/g, '').trim()).filter(Boolean);
+    const v = wl('VOICE'), a = wl('AVOID'); if (v) k.voiceWords = clean(v[1]); if (a) k.avoidWords = clean(a[1]);
+    k.source = 'Visual Vibe brand kit text'; return hits >= 2 ? k : null;
+  }
+  function parseKit(text) {
+    let o = null; try { o = JSON.parse(text); } catch (e) { /* plain text */ }
+    if (o) {
+      const k = fromNative(o) || fromVibeExport(o); if (k) return k;
+      if (Array.isArray(o.colors || o.palette)) { const k2 = blankKit(); k2.colors = (o.colors || o.palette).map(c => ({ role: 'extra', name: c.name || 'Color', hex: hex6(c.hex || c) })).filter(c => c.hex); k2.biz = o.biz || o.name || ''; return k2; }
+      throw new Error('That JSON isn\'t a Visual Vibe export I recognise. Try Export JSON from the Visual Vibe board or studio.');
+    }
+    const k = fromKitText(text); if (k) return k;
+    throw new Error('I couldn\'t find a brand kit in that. Paste the Visual Vibe "Export JSON" or "Copy brand kit" text.');
+  }
+  const defaultVoice = k => { const a = S.archetypes[k.primary]; return a ? a.voice.slice() : []; };
+  function normalizeKit(k) {
+    k.voiceWords = (k.voiceWords && k.voiceWords.length) ? k.voiceWords : defaultVoice(k);
+    k.avoidWords = (k.avoidWords && k.avoidWords.length) ? k.avoidWords : ((S.archetypes[k.primary] || {}).avoid || []).slice(0, 5);
+    if (!k.colors || !k.colors.length) k.colors = blankKit().colors; k.fonts = Object.assign(blankKit().fonts, k.fonts || {}); return k;
+  }
+  const nowIso = () => new Date().toISOString();
+  const metaOut = () => ({ kitAt: S.kitAt, prefsAt: S.prefsAt, settingsAt: S.settingsAt, tombstones: S.tombstones });
+  const saveMeta = () => { try { localStorage.setItem('cvibe-meta', JSON.stringify(metaOut())); } catch (e) { /* ignore */ } };
+  function noteChange() { if (S._applying) return; if (S.syncClient && S.syncClient._note) S.syncClient._note(); }
+  const saveKit = () => { try { localStorage.setItem('cvibe-kit', JSON.stringify(S.kit)); if (!S._applying) { S.kitAt = nowIso(); saveMeta(); } } catch (e) { /* ignore */ } noteChange(); };
+  const savePrefs = () => { try { localStorage.setItem('cvibe-prefs', JSON.stringify(S.prefs)); if (!S._applying) S.prefsAt = nowIso(); saveMeta(); } catch (e) { /* ignore */ } noteChange(); };
+  const saveCampaigns = () => { try { localStorage.setItem('cvibe-campaigns', JSON.stringify(S.campaigns)); } catch (e) { /* ignore */ } noteChange(); };
+  function readHandoff() { // Your Visual Vibe -> here: #kit=<base64url JSON>. The hash never goes to a server.
+    const m = location.hash.match(/^#kit=([A-Za-z0-9_-]+)/); if (!m) return null;
+    try { const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), bytes = Uint8Array.from(b, c => c.charCodeAt(0)); return parseKit(new TextDecoder().decode(bytes)); } catch (e) { return { error: 'The kit sent from Your Visual Vibe could not be read. Try the button again, or upload the export.' }; }
+  }
+
+  /* ================= env + specs ================= */
+  const photoOf = id => (S.photos.find(p => p.id === id) || {}).img || null;
+  const wmSpec = () => ({ mode: S.wm.mode, pos: S.wm.pos, size: S.wm.size, opacity: S.wm.opacity });
+  const envFor = id => ({ kit: S.kit, photo: photoOf(id), logo: S.wm.logo });
+  function slideSpec(base, slides, i) {
+    const s = slides[i], sp = Object.assign({}, base, { slide: Object.assign({}, s, { index: i, total: slides.length }) });
+    if (s.kind === 'cover') sp.cta = ''; else if (s.kind === 'cta') { sp.head = s.text; sp.sub = s.sub || ''; sp.cta = ''; }
+    return sp;
+  }
+  function createSpec() {
+    const base = { platform: S.platform, format: S.format, layout: $('#layout').value, head: $('#tHead').value, sub: $('#tSub').value, cta: $('#tCta').value, zoom: +$('#zoom').value, panX: +$('#panX').value, panY: +$('#panY').value, wm: wmSpec(), safe: $('#safe').checked };
+    if (S.format === 'carousel' && S.slides) { if (S.slideIdx >= S.slides.length) S.slideIdx = 0; return slideSpec(base, S.slides, S.slideIdx); }
+    return base;
+  }
+  let drawQ = 0;
+  const redraw = () => { const n = ++drawQ; requestAnimationFrame(async () => { if (n !== drawQ || !S.kit) return; const sp = createSpec(); const r = await CVRender.draw($('#cv'), sp, envFor(S.sel)); $('#sizePx').textContent = `${r.w} × ${r.h}px`; }); };
+  async function toPng(spec, photoId) { const c = document.createElement('canvas'); await CVRender.draw(c, spec, envFor(photoId)); const b = await new Promise(r => c.toBlob(r, 'image/png')); return new Uint8Array(await b.arrayBuffer()); }
+  function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); }
+  async function copy(text, label) { try { await navigator.clipboard.writeText(text); } catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); } setMsg('#copyMsg', label + ' copied', 'ok'); }
+  const csvCell = v => { v = String(v == null ? '' : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const toCsv = (head, rows) => '\ufeff' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+
+  /* ================= API (server, with in-browser fallback) ================= */
+  const kitBody = () => ({ biz: S.kit.biz, offer: S.kit.offer, handle: S.kit.handle, primary: S.kit.primary, secondary: S.kit.secondary, voiceWords: S.kit.voiceWords, avoidWords: S.kit.avoidWords });
+  async function api(path, body) {
+    // Static preview: always use the in-browser mock writer. No server, no keys.
+    S.serverMode = 'browser';
+    return CSGen[path](body, S.archetypes);
+  }
+  const modeLabel = o => (o && o.mode === 'ai') ? 'AI writer' : ('Mock writer · ' + (S.serverMode === 'server' ? 'local server' : 'in your browser'));
+
+  /* ================= kit editor ================= */
+  function renderKit() {
+    const k = S.kit; if (!k) return;
+    $('#kBiz').value = k.biz; $('#kHandle').value = k.handle; $('#kOffer').value = k.offer;
+    const names = Object.keys(S.archetypes).sort(), opt = sel => names.map(n => `<option ${n === sel ? 'selected' : ''}>${n}</option>`).join('');
+    $('#kPrimary').innerHTML = opt(k.primary); $('#kSecondary').innerHTML = opt(k.secondary);
+    $('#kVoice').value = k.voiceWords.join(', '); $('#kAvoid').value = k.avoidWords.join(', ');
+    $('#colorRows').innerHTML = k.colors.map((c, i) => `<div class="crow" data-i="${i}"><input type="color" value="${c.hex}" aria-label="Color ${i + 1}" data-f="hex"><input type="text" value="${esc(c.name)}" aria-label="Color name" data-f="name"><input type="text" value="${c.hex}" aria-label="Hex" data-f="hextxt" maxlength="7"><select aria-label="Role" data-f="role">${ROLES.map(r => `<option ${r === c.role ? 'selected' : ''}>${r}</option>`).join('')}</select><button class="x" type="button" aria-label="Remove color" data-f="rm">×</button></div>`).join('');
+    const fams = S.fontList.map(f => f.family); for (const r of ['headline', 'body', 'accent']) if (!fams.includes(k.fonts[r].family)) { fams.push(k.fonts[r].family); S.fontList.push({ family: k.fonts[r].family, weights: [400, 500, 600, 700] }); }
+    CVRender.setFontList(S.fontList);
+    const ids = { headline: ['fHeadFam', 'fHeadW'], body: ['fBodyFam', 'fBodyW'], accent: ['fAccFam', 'fAccW'] };
+    for (const r in ids) { const f = k.fonts[r]; $('#' + ids[r][0]).innerHTML = [...new Set(fams)].sort().map(n => `<option ${n === f.family ? 'selected' : ''}>${esc(n)}</option>`).join(''); f.weight = CVRender.nearestWeight(f.family, f.weight); $('#' + ids[r][1]).innerHTML = CVRender.weightsFor(f.family).map(x => `<option ${x === f.weight ? 'selected' : ''}>${x}</option>`).join(''); }
+    $('#kitStatus').textContent = (k.biz || 'Brand kit') + ' · ' + k.source; $('#kitStatus').classList.add('ok');
+  }
+  function setKit(k, msg) {
+    $('#pasteBox').hidden = true; setMsg('#pasteMsg', ''); $('#kitPaste').value = '';
+    S.kit = normalizeKit(k); renderKit(); saveKit(); S.generated = null; if (msg) setMsg('#kitMsg', msg, 'ok'); redraw(); refreshCamp();
+  }
+  function bindKit() {
+    const upd = () => { saveKit(); redraw(); refreshCamp(); };
+    $('#kBiz').oninput = e => { S.kit.biz = e.target.value; $('#kitStatus').textContent = (S.kit.biz || 'Brand kit') + ' · ' + S.kit.source; upd(); };
+    $('#kHandle').oninput = e => { S.kit.handle = e.target.value.replace(/^@/, ''); upd(); };
+    $('#kOffer').oninput = e => { S.kit.offer = e.target.value; saveKit(); };
+    $('#kPrimary').onchange = e => { S.kit.primary = e.target.value; S.kit.voiceWords = defaultVoice(S.kit); S.kit.avoidWords = ((S.archetypes[S.kit.primary] || {}).avoid || []).slice(0, 5); renderKit(); saveKit(); };
+    $('#kSecondary').onchange = e => { S.kit.secondary = e.target.value; saveKit(); };
+    $('#kVoice').onchange = e => { S.kit.voiceWords = splitList(e.target.value); saveKit(); };
+    $('#kAvoid').onchange = e => { S.kit.avoidWords = splitList(e.target.value); saveKit(); };
+    $('#colorRows').addEventListener('input', e => {
+      const row = e.target.closest('.crow'); if (!row) return; const c = S.kit.colors[+row.dataset.i], f = e.target.dataset.f;
+      if (f === 'hex') { c.hex = e.target.value; row.querySelector('[data-f=hextxt]').value = c.hex; } else if (f === 'hextxt') { const h = hex6(e.target.value); if (!h) return; c.hex = h; row.querySelector('[data-f=hex]').value = h; } else if (f === 'name') c.name = e.target.value; upd();
+    });
+    $('#colorRows').addEventListener('change', e => { const row = e.target.closest('.crow'); if (row && e.target.dataset.f === 'role') { S.kit.colors[+row.dataset.i].role = e.target.value; upd(); } });
+    $('#colorRows').addEventListener('click', e => { const b = e.target.closest('[data-f=rm]'); if (!b) return; if (S.kit.colors.length <= 2) return setMsg('#kitMsg', 'Keep at least two colors.', 'err'); S.kit.colors.splice(+b.closest('.crow').dataset.i, 1); renderKit(); upd(); });
+    $('#addColor').onclick = () => { S.kit.colors.push({ role: 'extra', name: 'New color', hex: '#c9a66b' }); renderKit(); upd(); };
+    for (const [r, ids] of Object.entries({ headline: ['fHeadFam', 'fHeadW'], body: ['fBodyFam', 'fBodyW'], accent: ['fAccFam', 'fAccW'] })) {
+      $('#' + ids[0]).onchange = e => { S.kit.fonts[r].family = e.target.value; S.kit.fonts[r].weight = CVRender.nearestWeight(e.target.value, S.kit.fonts[r].weight); renderKit(); upd(); };
+      $('#' + ids[1]).onchange = e => { S.kit.fonts[r].weight = +e.target.value; upd(); };
+    }
+    $('#kitFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { setKit(parseKit(await f.text()), `Imported “${f.name}”. Edit anything below.`); } catch (err) { setMsg('#kitMsg', err.message, 'err'); } e.target.value = ''; };
+    $('#kitPasteToggle').onclick = () => { const b = $('#pasteBox'); b.hidden = !b.hidden; if (!b.hidden) $('#kitPaste').focus(); };
+    $('#kitPasteGo').onclick = () => { try { setKit(parseKit($('#kitPaste').value), 'Imported from pasted text. Edit anything below.'); } catch (err) { setMsg('#pasteMsg', err.message, 'err'); } };
+    $('#kitSample').onclick = async () => { try { setKit(parseKit(await (await fetch('sample/sample-visual-vibe-export.json')).text()), 'Loaded the sample Visual Vibe export (Wild Horizon Coaching).'); } catch (err) { setMsg('#kitMsg', 'Could not load the sample: ' + err.message, 'err'); } };
+    $('#kitSave').onclick = () => { if (S.kit) download(new Blob([JSON.stringify(Object.assign({ format: 'your-content-vibe-kit', v: 1 }, S.kit), null, 1)], { type: 'application/json' }), slug(S.kit.biz || 'brand') + '-your-content-vibe-kit.json'); };
+    $('#kitReset').onclick = () => { localStorage.removeItem('cvibe-kit'); setKit(blankKit(), 'Cleared. Import a Visual Vibe kit or edit the starter colors.'); };
+  }
+
+  /* ================= photos + watermark ================= */
+  function addPhotoFile(file) {
+    return new Promise(res => {
+      if (!/^image\//.test(file.type)) { setMsg('#photoMsg', `“${file.name}” isn't an image.`, 'err'); return res(); }
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => { const id = 'p' + Date.now() + Math.random().toString(36).slice(2, 6); S.photos.push({ id, name: file.name, img, url, type: file.type }); S.sel = id; renderPhotos(); redraw(); refreshCamp(); if (window.CVPhotos) CVPhotos.save({ id, name: file.name, type: file.type || file.type, blob: file }).catch(() => {}); res(); };
+      img.onerror = () => { setMsg('#photoMsg', `Couldn't read “${file.name}”.`, 'err'); res(); }; img.src = url;
+    });
+  }
+  async function addPhotos(files) { setMsg('#photoMsg', ''); for (const f of files) await addPhotoFile(f); }
+  function renderPhotos() {
+    $('#thumbs').innerHTML = S.photos.map(p => `<button type="button" class="thumb ${p.id === S.sel ? 'sel' : ''}" data-id="${p.id}" aria-label="Use photo ${esc(p.name)}" aria-pressed="${p.id === S.sel}"><img src="${p.url}" alt=""><span class="rm" data-rm="${p.id}" role="button" aria-label="Remove ${esc(p.name)}">✕</span></button>`).join('');
+    const n = S.photos.length; $('#photoStatus').textContent = n ? n + ' photo' + (n > 1 ? 's' : '') : 'None yet'; $('#photoStatus').classList.toggle('ok', !!n);
+  }
+  function bindPhotos() {
+    const d = $('#drop'), inp = $('#photoFile');
+    d.onclick = () => inp.click(); d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } };
+    inp.onchange = () => { addPhotos([...inp.files]); inp.value = ''; };
+    ['dragenter', 'dragover'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.add('over'); })); ['dragleave', 'drop'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.remove('over'); }));
+    d.addEventListener('drop', e => addPhotos([...e.dataTransfer.files]));
+    const st = $('.stage'); st.addEventListener('dragover', e => e.preventDefault()); st.addEventListener('drop', e => { e.preventDefault(); addPhotos([...e.dataTransfer.files]); });
+    $('#thumbs').addEventListener('click', e => {
+      const rm = e.target.closest('[data-rm]'); if (rm) { e.stopPropagation(); const i = S.photos.findIndex(p => p.id === rm.dataset.rm); if (i > -1) { URL.revokeObjectURL(S.photos[i].url); S.photos.splice(i, 1); if (window.CVPhotos) CVPhotos.remove(rm.dataset.rm).catch(() => {}); if (S.sel === rm.dataset.rm) S.sel = S.photos.length ? S.photos[0].id : null; renderPhotos(); redraw(); refreshCamp(); } return; }
+      const b = e.target.closest('.thumb'); if (b) { S.sel = b.dataset.id; renderPhotos(); redraw(); }
+    });
+    $('#photoSample').onclick = async () => { for (const n of ['sample-photo-1.jpg', 'sample-photo-2.jpg']) { const b = await (await fetch('sample/' + n)).blob(); await addPhotoFile(new File([b], n, { type: 'image/jpeg' })); } S.sel = S.photos[0].id; renderPhotos(); redraw(); };
+    ['zoom', 'panX', 'panY', 'safe', 'layout'].forEach(id => $('#' + id).addEventListener('input', redraw));
+  }
+  function bindWm() {
+    const sync = () => { S.wm.mode = $('#wmMode').value; S.wm.pos = $('#wmPos').value; S.wm.size = +$('#wmSize').value; S.wm.opacity = +$('#wmOp').value; $('#wmStatus').textContent = { none: 'Off', handle: 'Handle', name: 'Business name', logo: S.wm.logo ? 'Logo' : 'Logo (upload one)' }[S.wm.mode]; $('#wmStatus').classList.toggle('ok', S.wm.mode !== 'none'); try { localStorage.setItem('cvibe-wm', JSON.stringify({ mode: S.wm.mode, pos: S.wm.pos, size: S.wm.size, opacity: S.wm.opacity, logoUrl: S.wm.logoUrl && S.wm.logoUrl.length < 600000 ? S.wm.logoUrl : null })); } catch (e) { /* ignore */ } if (!S._applying) { S.settingsAt = nowIso(); saveMeta(); } noteChange(); redraw(); refreshCamp(); };
+    ['wmMode', 'wmPos', 'wmSize', 'wmOp'].forEach(id => $('#' + id).addEventListener('input', sync));
+    const loadLogo = url => new Promise(r => { const i = new Image(); i.onload = () => { S.wm.logo = i; S.wm.logoUrl = url; r(true); }; i.onerror = () => r(false); i.src = url; });
+    $('#logoFile').onchange = e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = async () => { if (await loadLogo(rd.result)) { $('#wmMode').value = 'logo'; setMsg('#logoMsg', 'Logo added', 'ok'); sync(); } else setMsg('#logoMsg', 'Could not read that image', 'err'); }; rd.readAsDataURL(f); e.target.value = ''; };
+    S._wmSync = sync; S._loadLogo = loadLogo;
+  }
+
+  /* ================= views ================= */
+  function showView(v) {
+    S.view = v; $$('#viewTabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v)); $$('.view').forEach(x => x.hidden = x.id !== 'view-' + v);
+    if (v === 'calendar') renderCal(); if (v === 'create') redraw(); if (v === 'campaign') refreshCamp();
+    if (v === 'ideas' && !S.ideas) runIdeas();
+  }
+
+  /* ================= CREATE ================= */
+  function renderPlatform() {
+    $('#platTabs').innerHTML = Object.entries(PLATFORMS).map(([k, p]) => `<button type="button" role="tab" class="tab" data-p="${k}" aria-selected="${k === S.platform}">${p.label}</button>`).join('');
+    const P = PLATFORMS[S.platform]; $('#fmtChips').innerHTML = P.formats.map(f => `<button type="button" class="chip" data-f="${f.id}" aria-pressed="${f.id === S.format}">${f.label}</button>`).join('');
+    const F = fmt(); $('#sizeLbl').textContent = P.label + ' · ' + F.label;
+    const isCar = F.id === 'carousel'; $('#layout').innerHTML = (isCar ? LAYOUTS.filter(l => l[0] === 'carousel') : LAYOUTS.filter(l => l[0] !== 'carousel')).map(l => `<option value="${l[0]}">${l[1]}</option>`).join(''); $('#layout').value = isCar ? 'carousel' : (S._layoutWanted || F.layout); S._layoutWanted = null; $('#layout').disabled = isCar;
+    $('#frameBox').hidden = !isCar; $('#slideBar').hidden = !isCar; $('#slideEdit').hidden = !isCar;
+    const yt = S.platform === 'youtube'; $('#ytFields').hidden = !yt; $('#ytTags').hidden = !yt; $('#copyTitle').hidden = !yt; $('#copyTags').hidden = !yt;
+    $('#capLbl').textContent = yt ? 'Description' : S.platform === 'tiktok' ? 'TikTok caption' : S.platform === 'facebook' ? 'Facebook post text' : 'Instagram caption';
+    $('#stageHint').textContent = F.h / F.w > 1.3 ? 'Tip: turn on safe zones to see where app buttons will cover the post.' : '';
+    if (F.h / F.w <= 1.3) $('#safe').checked = false;
+    $('#dlBtn').textContent = isCar ? '⬇ This slide (PNG)' : '⬇ Download PNG';
+    if (isCar) { ensureSlides(); renderSlideUi(); }
+  }
+  function ensureSlides() {
+    const n = +$('#frames').value || 4; if (S.slides && S.slides.length === n) return;
+    const pts = ['Your first tip goes here.', 'Your second tip goes here.', 'Your third tip goes here.'].slice(0, n - 2);
+    S.slides = [{ kind: 'cover' }, ...pts.map((t, i) => ({ kind: 'point', n: i + 1, text: t })), { kind: 'cta', text: $('#tCta').value || 'Save this for later', sub: S.kit && S.kit.handle ? '@' + S.kit.handle : '' }]; S.slideIdx = 0;
+  }
+  function renderSlideUi() {
+    if (!S.slides) return;
+    $('#slideTabs').innerHTML = S.slides.map((s, i) => `<button type="button" class="chip" data-s="${i}" aria-pressed="${i === S.slideIdx}">${i + 1} · ${s.kind === 'cover' ? 'Cover' : s.kind === 'cta' ? 'Last' : 'Tip'}</button>`).join('');
+    $('#slideEdit').innerHTML = S.slides.map((s, i) => s.kind === 'cover' ? '' : `<label><span>Slide ${i + 1}</span><input type="text" data-se="${i}" value="${esc(s.text || '')}"></label>`).join('');
+  }
+  function bindCreate() {
+    $('#platTabs').onclick = e => { const b = e.target.closest('.tab'); if (!b) return; S.platform = b.dataset.p; S.format = PLATFORMS[S.platform].formats[0].id; S.slides = null; renderPlatform(); S.generated ? regen(true) : redraw(); };
+    $('#fmtChips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; S.format = b.dataset.f; S.slides = null; renderPlatform(); S.generated ? regen(true) : redraw(); };
+    ['tHead', 'tSub', 'tCta'].forEach(id => $('#' + id).addEventListener('input', redraw));
+    $('#tTitle').addEventListener('input', () => { $('#titleCount').textContent = $('#tTitle').value.length + ' / 100 characters'; });
+    $('#genBtn').onclick = () => regen(); $('#regenBtn').onclick = () => { S.seed++; regen(); }; $('#emoji').onchange = () => S.generated && regen();
+    $('#frames').onchange = () => { S.slides = null; if (S.generated) regen(true); else { ensureSlides(); renderSlideUi(); redraw(); } };
+    $('#slideTabs').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; S.slideIdx = +b.dataset.s; renderSlideUi(); redraw(); };
+    $('#slideEdit').addEventListener('input', e => { const i = e.target.dataset.se; if (i == null) return; S.slides[+i].text = e.target.value; redraw(); });
+    $('#dlBtn').onclick = async () => { if (!S.kit) return; const sp = createSpec(); sp.safe = false; const png = await toPng(sp, S.sel); download(new Blob([png], { type: 'image/png' }), `${slug(S.kit.biz)}-${S.platform}-${S.format}${S.format === 'carousel' ? '-slide' + (S.slideIdx + 1) : ''}.png`); };
+    $('#dlSlides').onclick = async () => {
+      if (!S.slides) return; const base = createSpec(); base.safe = false; delete base.slide; const files = [];
+      for (let i = 0; i < S.slides.length; i++) files.push({ name: `slide-${String(i + 1).padStart(2, '0')}.png`, data: await toPng(slideSpec(base, S.slides, i), S.sel) });
+      files.push({ name: 'caption.txt', data: $('#tCap').value }); download(CVZip.build(files), `${slug(S.kit.biz)}-carousel-slides.zip`);
+    };
+    $('#copyAll').onclick = () => { const yt = S.platform === 'youtube'; copy(yt ? 'TITLE: ' + $('#tTitle').value + '\n\nDESCRIPTION:\n' + $('#tCap').value + '\n\nTAGS: ' + $('#tTags').value : $('#tCap').value, 'Text'); };
+    $('#copyCap').onclick = () => copy($('#tCap').value, 'Caption'); $('#copyTitle').onclick = () => copy($('#tTitle').value, 'Title'); $('#copyTags').onclick = () => copy($('#tTags').value, 'Tags');
+    $('#addCal').onclick = () => openCalDlg(snapshotItem('draft'));
+  }
+  async function regen(keepSeed) {
+    if (!S.kit) return; const topic = $('#topic').value.trim();
+    if (!topic && !S.kit.offer) { setMsg('#copyMsg', 'Tell me what the post is about first (or add what you offer in your brand kit).', 'err'); $('#topic').focus(); return; }
+    const F = fmt(), body = { kit: kitBody(), platform: S.platform, format: F.gf, goal: $('#goal').value, topic, cta: $('#cta').value, seed: S.seed, emoji: $('#emoji').checked, frames: +$('#frames').value };
+    $('#genBtn').disabled = true; const out = await api('generate', body); $('#genBtn').disabled = false; S.generated = out; S.slides = out.slides || null; S.slideIdx = 0; showText(out);
+  }
+  function showText(o) {
+    if (S.format === 'carousel' && !o.slides) ensureSlides();
+    $('#tHead').value = o.headline || ''; $('#tSub').value = o.subline || ''; $('#tCta').value = o.cta || '';
+    $('#tCap').value = o.platform === 'youtube' ? (o.description || '') : (o.caption || '');
+    if (o.platform === 'youtube') { $('#tTitle').value = o.title || ''; $('#tTags').value = (o.tags || []).join(', '); $('#titleCount').textContent = $('#tTitle').value.length + ' / 100 characters'; }
+    const v = o.voiceCheck || {}, used = (v.usedVoice || []).concat((v.useWords || []).filter(x => !(v.usedVoice || []).includes(x)));
+    $('#voiceCheck').innerHTML = `<span>Brand voice:</span>` + (v.voiceWords || []).map(w => `<span class="pill ${(v.usedVoice || []).includes(w) ? 'good' : ''}">${esc(w)}</span>`).join('') + (used.length ? `<span>· also used:</span>${(v.useWords || []).map(w => `<span class="pill good">${esc(w)}</span>`).join('')}` : '') + ((v.flagged || []).length ? `<span>· ⚠ words you avoid:</span>${v.flagged.map(w => `<span class="pill bad">${esc(w)}</span>`).join('')}` : `<span class="pill good">no avoid-words found</span>`);
+    $('#notes').innerHTML = (o.notes || []).map(n => `<li>${esc(n)}</li>`).join('');
+    $('#regenBtn').disabled = false; setMsg('#copyMsg', ''); $('#genMode').textContent = modeLabel(o);
+    if (S.format === 'carousel') renderSlideUi(); redraw();
+  }
+  function loadIntoCreate(o) { // o: {platform, format, layout, topic, goal, text, photoId, zoom, pan, wm}
+    S.platform = o.platform; S.format = o.format; S.slides = o.text && o.text.slides ? o.text.slides.map(s => Object.assign({}, s)) : null; S._layoutWanted = o.layout;
+    $('#topic').value = o.topic || $('#topic').value; if (o.goal) $('#goal').value = o.goal; renderPlatform(); if (o.layout && S.format !== 'carousel') $('#layout').value = o.layout;
+    if (o.zoom != null) $('#zoom').value = o.zoom; if (o.panX != null) $('#panX').value = o.panX; if (o.panY != null) $('#panY').value = o.panY;
+    if (o.wm) { Object.assign(S.wm, { mode: o.wm.mode || S.wm.mode, pos: o.wm.pos || S.wm.pos, size: o.wm.size != null ? o.wm.size : S.wm.size, opacity: o.wm.opacity != null ? o.wm.opacity : S.wm.opacity }); $('#wmMode').value = S.wm.mode; $('#wmPos').value = S.wm.pos; $('#wmSize').value = S.wm.size; $('#wmOp').value = S.wm.opacity; if (S._wmSync) S._wmSync(); }
+    if (o.text) { S.generated = o.text; showText(o.text); } else { S.generated = null; redraw(); }
+    if (o.photoId) { S.sel = o.photoId; renderPhotos(); redraw(); }
+    showView('create'); window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ================= IDEAS ================= */
+  async function runIdeas() {
+    if (!S.kit) return; $('#ideasGo').disabled = true;
+    const out = await api('ideas', { kit: kitBody(), pillars: +$('#pillarN').value, seed: S.ideasSeed }); $('#ideasGo').disabled = false; S.ideas = out;
+    $('#ideasOut').innerHTML = out.pillars.map(p => `<div class="pillar"><h3>${esc(p.name)}</h3><p class="blurb">${esc(p.blurb)}</p>${p.ideas.map(i => `<div class="idea"><b>${esc(i.title)}</b><div class="meta"><span class="tagp">${esc(PLATFORMS[i.platform].label)} · ${esc(fmtOf(i.platform, i.format).label)}</span></div><div class="row wrap"><button class="btn gold sm" type="button" data-make="${i.id}">Make this post</button><button class="btn ghost sm" type="button" data-cal="${i.id}">+ Calendar</button></div></div>`).join('')}</div>`).join('');
+    $('#ideasGo').textContent = '↻ New ideas';
+  }
+  const findIdea = id => S.ideas && S.ideas.pillars.flatMap(p => p.ideas).find(i => i.id === id);
+  function bindIdeas() {
+    $('#ideasGo').onclick = () => { if (S.ideas) S.ideasSeed++; runIdeas(); }; $('#pillarN').onchange = () => runIdeas();
+    $('#ideasOut').addEventListener('click', async e => {
+      const mk = e.target.closest('[data-make]'), cl = e.target.closest('[data-cal]');
+      if (mk) { const i = findIdea(mk.dataset.make); $('#cta').value = ''; S.platform = i.platform; S.format = i.format; S.slides = null; S._layoutWanted = i.layout; $('#topic').value = i.title; $('#goal').value = i.goal; renderPlatform(); showView('create'); await regen(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      if (cl) { const i = findIdea(cl.dataset.cal); let d = addD(todayIso(), 1); while (S.cal.some(x => x.date === d)) d = addD(d, 1); addCalItem({ date: d, platform: i.platform, format: i.format, status: 'idea', headline: i.title, caption: '', snap: { platform: i.platform, format: i.format, layout: i.layout, topic: i.title, goal: i.goal } }); cl.textContent = 'Added ✓'; cl.disabled = true; }
+    });
+  }
+
+  /* ================= CAMPAIGN ================= */
+  const campPlats = () => $$('[name=cPlat]:checked').map(x => x.value);
+  async function runCampaign(again) {
+    if (!S.kit) return; const idea = $('#cIdea').value.trim();
+    if (!idea && !S.kit.offer) { setMsg('#campMsg', 'Add an idea or offer first.', 'err'); $('#campBar').hidden = false; $('#cIdea').focus(); return; }
+    if (!campPlats().length) { setMsg('#campMsg', 'Pick at least one platform.', 'err'); $('#campBar').hidden = false; return; }
+    if (again) S.campSeed++; $('#campGo').disabled = true; $('#campBar').hidden = false; setMsg('#campMsg', 'Building…');
+    const out = await api('campaign', { kit: kitBody(), topic: idea, days: +$('#cDays').value, platforms: campPlats(), startDate: $('#cStart').value || todayIso(), cta: $('#cCta').value, seed: S.campSeed, emoji: $('#emoji').checked, frames: 4 });
+    $('#campGo').disabled = false; $('#campAgain').disabled = false; S.camp = out; if (!S.camp.id) S.camp.id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); S.camp.updatedAt = nowIso();
+    const rec = { id: S.camp.id, idea: out.idea, days: out.days, startDate: (out.posts[0] && out.posts[0].date) || '', posts: out.posts, updatedAt: S.camp.updatedAt };
+    const ix = S.campaigns.findIndex(x => x.id === rec.id); if (ix >= 0) S.campaigns[ix] = rec; else S.campaigns = [rec].concat(S.campaigns).slice(0, 10); saveCampaigns();
+    $('#campTitle').textContent = `${out.days}-day campaign: ${out.idea}`; setMsg('#campMsg', ''); renderCamp();
+  }
+  const postSpec = (p) => ({ platform: p.platform, format: p.format, layout: p.layout, head: p.text.headline, sub: p.text.subline, cta: p.text.cta, zoom: 1, panX: 50, panY: 50, wm: wmSpec(), safe: false });
+  const postPhoto = i => S.photos.length ? S.photos[i % S.photos.length].id : null;
+  const capOf = p => p.platform === 'youtube' ? p.text.description : p.text.caption;
+  async function renderCamp() {
+    if (!S.camp) return;
+    $('#campOut').innerHTML = S.camp.posts.map((p, i) => `<div class="pc" data-i="${i}"><div class="top"><span><b>Day ${p.day}</b> · ${esc(p.label)}</span><span>${esc(p.date.slice(5))}</span></div>
+      <div class="thumb-c"><canvas aria-label="Day ${p.day} design"></canvas></div>
+      <div class="muted" style="font-size:12.5px">${esc(PLATFORMS[p.platform].label)} · ${esc(fmtOf(p.platform, p.format).label)}${p.text.slides ? `<span class="badge2">${p.text.slides.length} slides</span>` : ''}</div>
+      <div class="hl">${esc(p.text.headline)}</div><textarea rows="5" data-cap="${i}" aria-label="Caption day ${p.day}">${esc(capOf(p))}</textarea>
+      <div class="row wrap"><button class="btn ghost sm" type="button" data-edit="${i}">Edit in Create</button></div></div>`).join('');
+    const cards = $$('#campOut .pc'); for (let i = 0; i < cards.length; i++) { const p = S.camp.posts[i]; const sp = postSpec(p); const spec = p.text.slides ? slideSpec(sp, p.text.slides, 0) : sp; await CVRender.draw(cards[i].querySelector('canvas'), spec, envFor(postPhoto(i))); }
+  }
+  const refreshCamp = () => { if (S.view === 'campaign' && S.camp) renderCamp(); };
+  async function exportCampaign() {
+    if (!S.camp) return; setMsg('#campMsg', 'Rendering PNGs…'); $('#campZip').disabled = true; const files = [], rows = [], txt = [`${S.kit.biz || 'Your brand'} · ${S.camp.days}-day campaign: ${S.camp.idea}`, ''];
+    for (let i = 0; i < S.camp.posts.length; i++) {
+      const p = S.camp.posts[i], base = `day${String(p.day).padStart(2, '0')}-${p.platform}-${p.format}`, sp = postSpec(p), pid = postPhoto(i), names = [];
+      if (p.text.slides) { for (let s = 0; s < p.text.slides.length; s++) { const nm = `${base}-slide${String(s + 1).padStart(2, '0')}.png`; files.push({ name: 'images/' + nm, data: await toPng(slideSpec(sp, p.text.slides, s), pid) }); names.push(nm); } }
+      else { const nm = base + '.png'; files.push({ name: 'images/' + nm, data: await toPng(sp, pid) }); names.push(nm); }
+      const cap = capOf(p), t = p.text;
+      rows.push([p.day, p.date, PLATFORMS[p.platform].label, fmtOf(p.platform, p.format).label, p.label, t.headline, t.title || '', cap, (t.hashtags || []).join(' '), (t.tags || []).join(', '), names.join(' | ')]);
+      txt.push(`DAY ${p.day} · ${p.date} · ${PLATFORMS[p.platform].label} (${fmtOf(p.platform, p.format).label}) · ${p.label}`, `Image: ${names.join(', ')}`, t.title ? 'Title: ' + t.title : '', cap, t.tags ? 'Tags: ' + t.tags.join(', ') : '', '', '----------', '');
+    }
+    files.unshift({ name: 'captions.csv', data: toCsv(['day', 'date', 'platform', 'format', 'post_type', 'headline', 'youtube_title', 'caption_or_description', 'hashtags', 'youtube_tags', 'image_files'], rows) }, { name: 'captions.txt', data: txt.filter((x, i) => x !== '' || txt[i - 1] !== '').join('\n') });
+    download(CVZip.build(files), `${slug(S.kit.biz)}-${slug(S.camp.idea)}-campaign.zip`); $('#campZip').disabled = false; setMsg('#campMsg', `Exported ${files.length - 2} images + captions.csv + captions.txt`, 'ok');
+  }
+  function bindCampaign() {
+    $('#cStart').value = todayIso(); $('#campGo').onclick = () => runCampaign(false); $('#campAgain').onclick = () => runCampaign(true); $('#campZip').onclick = exportCampaign;
+    $('#campOut').addEventListener('input', e => { const i = e.target.dataset.cap; if (i == null) return; const p = S.camp.posts[+i]; if (p.platform === 'youtube') p.text.description = e.target.value; else p.text.caption = e.target.value; });
+    $('#campOut').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (!b) return; const i = +b.dataset.edit, p = S.camp.posts[i]; loadIntoCreate({ platform: p.platform, format: p.format, layout: p.layout, topic: p.topic, goal: p.goal, text: JSON.parse(JSON.stringify(p.text)), photoId: postPhoto(i) }); });
+    $('#campSked').onclick = () => openSked();
+  }
+
+  /* ================= CALENDAR ================= */
+  const loadCal = () => { try { S.cal = JSON.parse(localStorage.getItem('cvibe-cal') || '[]'); } catch (e) { S.cal = []; } };
+  const saveCal = () => { try { localStorage.setItem('cvibe-cal', JSON.stringify(S.cal)); saveMeta(); } catch (e) { /* ignore */ } $('#calCount').textContent = S.cal.length ? S.cal.length : ''; noteChange(); };
+  function addCalItem(it) { it.id = it.id && !S.cal.some(x => x.id === it.id) ? it.id : 'i' + Date.now() + Math.random().toString(36).slice(2, 6); it.time = it.time || ''; it.updatedAt = nowIso(); S.cal.push(it); saveCal(); if (S.view === 'calendar') renderCal(); return it; }
+  function snapshotItem(status) {
+    const t = { headline: $('#tHead').value, subline: $('#tSub').value, cta: $('#tCta').value, platform: S.platform, format: fmt().gf, hashtags: S.generated && S.generated.hashtags, slides: S.slides, title: $('#tTitle').value, tags: splitList($('#tTags').value), caption: S.platform === 'youtube' ? undefined : $('#tCap').value, description: S.platform === 'youtube' ? $('#tCap').value : undefined, notes: [], voiceCheck: S.generated && S.generated.voiceCheck };
+    let d = addD(todayIso(), 1); while (S.cal.some(x => x.date === d)) d = addD(d, 1);
+    return { date: d, platform: S.platform, format: S.format, status, headline: S.platform === 'youtube' ? ($('#tTitle').value || $('#tHead').value) : $('#tHead').value, title: $('#tTitle').value, caption: $('#tCap').value, snap: { platform: S.platform, format: S.format, layout: $('#layout').value, topic: $('#topic').value, goal: $('#goal').value, text: t, photoId: S.sel, zoom: +$('#zoom').value, panX: +$('#panX').value, panY: +$('#panY').value, wm: wmSpec() }, _new: true };
+  }
+  function weekStart(d) { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - x.getDay()); return x; }
+  function specFromSnap(sn) {
+    if (!sn) return null;
+    const tx = sn.text || {};
+    const base = { platform: sn.platform, format: sn.format, layout: sn.layout || 'overlay', head: tx.headline || '', sub: tx.subline || '', cta: tx.cta || '', zoom: sn.zoom != null ? sn.zoom : 1, panX: sn.panX != null ? sn.panX : 50, panY: sn.panY != null ? sn.panY : 50, wm: sn.wm || wmSpec(), safe: false };
+    if (sn.format === 'carousel' && tx.slides) return slideSpec(base, tx.slides, 0);
+    return base;
+  }
+  async function previewItem(it) {
+    const wrap = $('#dPrevWrap'), note = $('#dPhotoNote');
+    if (!it || !it.snap) { wrap.hidden = true; return; }
+    wrap.hidden = false;
+    const missing = !!(it.snap.photoId && !photoOf(it.snap.photoId));
+    note.textContent = missing ? "The original photo isn't on this device. Add it in Photos to redraw the design exactly." : '';
+    note.className = 'msg' + (missing ? ' err' : '');
+    await CVRender.draw($('#dPrev'), specFromSnap(it.snap), envFor(it.snap.photoId));
+  }
+  function renderCal() {
+    const cur = S.calCursor, monthMode = S.calMode === 'month'; let start, n;
+    if (monthMode) { const f = new Date(cur.getFullYear(), cur.getMonth(), 1, 12); start = weekStart(f); const last = new Date(cur.getFullYear(), cur.getMonth() + 1, 0, 12); n = Math.ceil(((weekStart(last) - start) / 864e5 + 7) / 7) * 7; $('#calTitle').textContent = cur.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }); }
+    else { start = weekStart(cur); n = 7; const e = new Date(start); e.setDate(e.getDate() + 6); $('#calTitle').textContent = start.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' – ' + e.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); }
+    $('#calGrid').className = 'cal' + (monthMode ? '' : ' week'); $('#calMonth').setAttribute('aria-pressed', monthMode); $('#calWeek').setAttribute('aria-pressed', !monthMode);
+    let h = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="dow">${d}</div>`).join(''); const td = todayIso();
+    for (let i = 0; i < n; i++) {
+      const d = new Date(start); d.setDate(d.getDate() + i); const ds = iso(d), items = S.cal.filter(x => x.date === ds).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+      h += `<div class="day${monthMode && d.getMonth() !== cur.getMonth() ? ' out' : ''}${ds === td ? ' today' : ''}" data-date="${ds}"><div class="dn"><span>${d.getDate()}</span><button class="plus" type="button" data-add="${ds}" aria-label="Add item on ${ds}">＋</button></div>${items.map(it => `<button type="button" class="citem p-${it.platform} st-${it.status}" draggable="true" data-id="${it.id}" title="${esc(it.headline)}"><small>${esc(PLATFORMS[it.platform].label)}${it.time ? ' · ' + it.time : ''} · ${esc(it.status)}</small><span class="t">${esc(it.headline || '(untitled)')}</span></button>`).join('')}</div>`;
+    }
+    $('#calGrid').innerHTML = h;
+    renderDue();
+  }
+  function renderDue() {
+    const el = $('#duePanel'); if (!el) return;
+    const today = todayIso(), due = CVRemind.dueToday(S.cal, today), late = CVRemind.overdue(S.cal, today);
+    if (!due.length && !late.length) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    const perm = typeof Notification === 'undefined' ? 'denied' : Notification.permission;
+    const row = it => `<button type="button" class="ditem p-${it.platform}" data-id="${it.id}"><span class="when">${esc(it.date === today ? (it.time || 'Today') : it.date + (it.time ? ' · ' + it.time : ''))}</span><span><b>${esc(it.headline || '(untitled)')}</b><small>${esc((PLATFORMS[it.platform] || {}).label || '')} · ${esc(it.status || '')}</small></span></button>`;
+    const remind = perm === 'granted' ? '<span class="hint">Reminders on · we\'ll nudge you when this tab is open.</span>'
+      : perm === 'denied' ? '<span class="hint">Browser reminders are blocked for this site. You can still export a .ics file to Google, Apple or Outlook.</span>'
+      : '<button type="button" class="btn gold sm" id="remindBtn">Enable posting reminders</button><span class="hint">We\'ll remind you here when this tab is open. Export .ics for reminders in your calendar app.</span>';
+    el.innerHTML = `<div class="row wrap between"><h3>Due today${due.length ? ' · ' + due.length : ''}</h3></div>` +
+      (due.length ? `<div class="due-list">${due.map(row).join('')}</div>` : '<p class="hint">Nothing due today. Overdue posts are listed below.</p>') +
+      (late.length ? `<div class="overdue-lab">Still to post</div><div class="due-list">${late.map(row).join('')}</div>` : '') +
+      `<div class="dactions">${remind}</div>`;
+  }
+  function openCalDlg(it) {
+    S.calEdit = it; $('#dPlat').innerHTML = Object.entries(PLATFORMS).map(([k, p]) => `<option value="${k}" ${k === it.platform ? 'selected' : ''}>${p.label}</option>`).join('');
+    $('#dDate').value = it.date; $('#dTime').value = it.time || ''; $('#dStatus').value = it.status || 'draft'; $('#dHead').value = it.headline || ''; $('#dCap').value = it.caption || '';
+    $('#dDel').hidden = !!it._new; $('#dOpen').hidden = !it.snap; $('#dIcs').hidden = !!it._new; $('#calDlgTitle').textContent = it._new ? 'Add to calendar' : 'Calendar item'; $('#calDlg').showModal();
+    previewItem(it);
+  }
+  function downloadIcs(items, name) {
+    const body = CVIcs.calendar(items, { name: ((S.kit && S.kit.biz) ? S.kit.biz + ' · ' : '') + 'Your Content Vibe' });
+    download(new Blob([body], { type: 'text/calendar' }), name);
+  }
+  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function renderPrefRows(el) {
+    if (!el) return;
+    const prefs = CVSched.normalizePrefs(S.prefs);
+    el.innerHTML = CVSched.PLATS.map(k => {
+      const p = prefs[k];
+      const days = DOW.map((n, i) => `<label><input type="checkbox" data-plat="${k}" data-dow="${i}" ${p.days.indexOf(i) >= 0 ? 'checked' : ''}> ${n}</label>`).join('');
+      return `<div class="pref-row"><b>${PLATFORMS[k].label}</b><div class="dows">${days}</div><input type="time" data-time="${k}" value="${p.time}" aria-label="${PLATFORMS[k].label} time"></div>`;
+    }).join('');
+  }
+  function onPrefChange(e, other) {
+    const d = e.target.dataset;
+    if (d.dow != null) {
+      const days = new Set((S.prefs[d.plat] || { days: [] }).days);
+      if (e.target.checked) days.add(+d.dow); else days.delete(+d.dow);
+      S.prefs[d.plat] = S.prefs[d.plat] || { days: [], time: '12:00' }; S.prefs[d.plat].days = [...days].sort(); savePrefs();
+    }
+    if (d.time) { S.prefs[d.time] = S.prefs[d.time] || { days: [], time: '12:00' }; S.prefs[d.time].time = e.target.value || S.prefs[d.time].time; savePrefs(); }
+    if (other) renderPrefRows(other);
+    if ($('#skedDlg').open) renderSkedPrev();
+  }
+  function campId(c) { if (!c.id) c.id = 'c' + Date.now().toString(36); return c.id; }
+  function planCamp() {
+    const c = S.camp, keepId = campId(c);
+    const existing = ($('#skedReplaceCb') && $('#skedReplaceCb').checked) ? S.cal.filter(x => x.campaignId !== keepId) : S.cal;
+    return CVSched.plan(c.posts, { startDate: ($('#skedStart') && $('#skedStart').value) || todayIso(), prefs: S.prefs, existing, photoIds: S.photos.map(p => p.id), wm: wmSpec(), campaignId: keepId });
+  }
+  function renderSkedPrev() {
+    const plan = planCamp();
+    $('#skedPrev').innerHTML = plan.map(p => `<div class="rowp"><span>${esc(DOW[CVSched.weekday(p.date)])} ${esc(p.date.slice(5))}${p.time ? ' · ' + p.time : ''}</span><span><b>Day ${p.day}</b> · ${esc(p.headline)}</span><span class="muted">${esc(PLATFORMS[p.platform].label)}</span></div>`).join('');
+    $('#skedGo').textContent = 'Add ' + plan.length + ' post' + (plan.length === 1 ? '' : 's') + ' to calendar';
+  }
+  function openSked() {
+    if (!S.camp) return;
+    $('#skedStart').value = $('#cStart').value || todayIso();
+    renderPrefRows($('#skedPrefs'));
+    const existing = S.cal.filter(x => x.campaignId && x.campaignId === campId(S.camp));
+    $('#skedReplace').hidden = !existing.length; $('#skedRepLab').hidden = !existing.length;
+    $('#skedReplace').textContent = existing.length ? ('This campaign already has ' + existing.length + ' posts on your calendar.') : '';
+    $('#skedReplaceCb').checked = !!existing.length;
+    setMsg('#skedMsg', ''); renderSkedPrev(); $('#skedDlg').showModal();
+  }
+  function applySked() {
+    const c = S.camp, id = campId(c);
+    if ($('#skedReplaceCb').checked) {
+      S.cal.filter(x => x.campaignId === id).forEach(it => { S.tombstones[it.id] = nowIso(); });
+      S.cal = S.cal.filter(x => x.campaignId !== id); saveCal();
+    }
+    const plan = planCamp();
+    plan.forEach(it => addCalItem(it));
+    $('#skedDlg').close();
+    setMsg('#campMsg', 'Scheduled ' + plan.length + ' posts on your calendar', 'ok');
+    showView('calendar');
+  }
+  function bindCal() {
+    loadCal(); saveCal();
+    $('#calPrev').onclick = () => { const c = S.calCursor; S.calMode === 'month' ? c.setMonth(c.getMonth() - 1, 1) : c.setDate(c.getDate() - 7); renderCal(); };
+    $('#calNext').onclick = () => { const c = S.calCursor; S.calMode === 'month' ? c.setMonth(c.getMonth() + 1, 1) : c.setDate(c.getDate() + 7); renderCal(); };
+    $('#calToday').onclick = () => { S.calCursor = new Date(); renderCal(); };
+    $('#calMonth').onclick = () => { S.calMode = 'month'; renderCal(); }; $('#calWeek').onclick = () => { S.calMode = 'week'; renderCal(); };
+    $('#calAdd').onclick = () => openCalDlg({ date: todayIso(), platform: 'instagram', format: 'feed-1x1', status: 'idea', headline: '', caption: '', _new: true });
+    $('#calCsv').onclick = () => {
+      const rows = S.cal.slice().sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))).map(i => [i.date, i.time || '', PLATFORMS[i.platform].label, fmtOf(i.platform, i.format).label, i.status, i.headline, i.title || '', i.caption || '']);
+      download(new Blob([toCsv(['date', 'time', 'platform', 'format', 'status', 'headline', 'youtube_title', 'caption'], rows)], { type: 'text/csv' }), `${slug(S.kit.biz)}-content-calendar.csv`);
+    };
+    $('#calIcs').onclick = () => { if (!S.cal.length) return; downloadIcs(S.cal.slice().sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))), slug(S.kit.biz) + '-content-calendar.ics'); };
+    $('#calGrid').addEventListener('click', e => { const a = e.target.closest('[data-add]'); if (a) return openCalDlg({ date: a.dataset.add, platform: 'instagram', format: 'feed-1x1', status: 'idea', headline: '', caption: '', _new: true }); const c = e.target.closest('.citem'); if (c) openCalDlg(S.cal.find(x => x.id === c.dataset.id)); });
+    $('#calGrid').addEventListener('dragstart', e => { const c = e.target.closest('.citem'); if (c) { e.dataTransfer.setData('text/plain', c.dataset.id); e.dataTransfer.effectAllowed = 'move'; } });
+    $('#calGrid').addEventListener('dragover', e => { const d = e.target.closest('.day'); if (d) { e.preventDefault(); $$('.day.over').forEach(x => x.classList.remove('over')); d.classList.add('over'); } });
+    $('#calGrid').addEventListener('drop', e => { const d = e.target.closest('.day'); if (!d) return; e.preventDefault(); const it = S.cal.find(x => x.id === e.dataTransfer.getData('text/plain')); if (it) { it.date = d.dataset.date; it.updatedAt = nowIso(); saveCal(); } renderCal(); });
+    $('#dSave').onclick = e => {
+      e.preventDefault(); const it = S.calEdit; if (!$('#dDate').value) return; it.date = $('#dDate').value; it.time = $('#dTime').value; it.platform = $('#dPlat').value; it.status = $('#dStatus').value; it.headline = $('#dHead').value; it.caption = $('#dCap').value; it.updatedAt = nowIso();
+      if (it._new) { delete it._new; if (it.snap) { it.snap.platform = it.platform; } addCalItem(it); } else saveCal(); $('#calDlg').close(); if (S.view === 'calendar') renderCal();
+    };
+    $('#dDel').onclick = () => { if (S.calEdit && S.calEdit.id) S.tombstones[S.calEdit.id] = nowIso(); S.cal = S.cal.filter(x => x.id !== S.calEdit.id); saveCal(); $('#calDlg').close(); renderCal(); };
+    $('#dOpen').onclick = () => { const it = S.calEdit, sn = it.snap; $('#calDlg').close(); if (!sn) return; loadIntoCreate(Object.assign({}, sn, { platform: sn.platform || it.platform, format: sn.format || it.format })); };
+    $('#dIcs').onclick = e => { e.preventDefault(); if (S.calEdit && S.calEdit.date) downloadIcs([S.calEdit], slug((S.calEdit.headline || 'post')) + '.ics'); };
+    $('#duePanel').addEventListener('click', e => {
+      const b = e.target.closest('#remindBtn'); if (b) { requestReminders(); return; }
+      const it = e.target.closest('[data-id]'); if (it) openCalDlg(S.cal.find(x => x.id === it.dataset.id));
+    });
+    $('#prefRows').addEventListener('change', e => onPrefChange(e, $('#skedPrefs')));
+    $('#skedPrefs').addEventListener('change', e => onPrefChange(e, $('#prefRows')));
+    $('#skedStart').addEventListener('change', renderSkedPrev);
+    $('#skedReplaceCb').addEventListener('change', renderSkedPrev);
+    $('#skedGo').onclick = applySked;
+  }
+
+  /* ================= reminders ================= */
+  function fireNotices(notices) {
+    if (!notices.length || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    notices.forEach(n => { try { new Notification(n.title, { body: n.body || '', tag: 'cvibe-' + (n.id || n.kind) }); } catch (e) { /* ignore */ } });
+  }
+  function remindTick() {
+    const r = CVRemind.tick(S.cal, new Date(), S.remind);
+    S.remind = r.already;
+    try { localStorage.setItem('cvibe-remind', JSON.stringify(S.remind)); } catch (e) { /* ignore */ }
+    fireNotices(r.notices);
+    if (S.view === 'calendar') renderDue();
+    return r;
+  }
+  async function requestReminders() {
+    if (typeof Notification === 'undefined') return;
+    try { await Notification.requestPermission(); } catch (e) { /* ignore */ }
+    renderDue(); remindTick();
+  }
+
+  /* ================= photos from IndexedDB ================= */
+  async function restorePhotos() {
+    if (!window.CVPhotos) return;
+    try {
+      const rows = await CVPhotos.loadAll();
+      for (const r of rows) {
+        if (!r.blob || S.photos.some(p => p.id === r.id)) continue;
+        const url = URL.createObjectURL(r.blob), img = new Image();
+        await new Promise(ok => { img.onload = ok; img.onerror = ok; img.src = url; });
+        S.photos.push({ id: r.id, name: r.name, img, url, type: r.type });
+      }
+      if (S.photos.length && !S.sel) S.sel = S.photos[0].id;
+      renderPhotos();
+    } catch (e) { /* ignore */ }
+  }
+
+  /* ================= sync ================= */
+  function snapshotState() { return null; }
+  function applyState(st) { /* static preview: no remote snapshot */ }
+  function renderSyncInd() {
+    const btn = $('#syncBtn'), lbl = $('#syncLbl'); if (!btn) return;
+    btn.className = 'sync-ind off';
+    if (lbl) lbl.textContent = 'On this device';
+    btn.title = 'Account sync is coming soon. Your kit, photos and calendar stay on this device.';
+  }
+  function initSync() { renderSyncInd(); /* no server, no sign-in */ }
+
+  /* ================= boot ================= */
+  async function boot() {
+    try { S.archetypes = await (await fetch('data/archetypes.json')).json(); S.fontList = await (await fetch('data/fonts.json')).json(); CVRender.setFontList(S.fontList); } catch (e) { setMsg('#kitMsg', 'Could not load built-in data. Check your connection and refresh.', 'err'); }
+    bindKit(); bindPhotos(); bindWm(); bindCreate(); bindIdeas(); bindCampaign(); bindCal();
+    $('#viewTabs').onclick = e => { const b = e.target.closest('[data-view]'); if (b) showView(b.dataset.view); };
+    try { const w = JSON.parse(localStorage.getItem('cvibe-wm') || 'null'); if (w && !new URLSearchParams(location.search).has('fresh')) { Object.assign(S.wm, w); $('#wmMode').value = w.mode; $('#wmPos').value = w.pos; $('#wmSize').value = w.size; $('#wmOp').value = w.opacity; if (w.logoUrl) await S._loadLogo(w.logoUrl); } } catch (e) { /* ignore */ }
+    renderPlatform(); renderPhotos(); S._applying = true; S._wmSync(); S._applying = false;
+    let saved = null; try { saved = JSON.parse(localStorage.getItem('cvibe-kit') || 'null'); } catch (e) { /* ignore */ }
+    if (new URLSearchParams(location.search).has('fresh')) {
+      saved = null; S.cal = []; S.campaigns = []; S.tombstones = {}; S.kitAt = ''; S.prefsAt = ''; S.settingsAt = ''; S.prefs = CVSched.normalizePrefs(); S.remind = { daily: null, items: {} };
+      try { ['cvibe-kit', 'cvibe-cal', 'cvibe-campaigns', 'cvibe-prefs', 'cvibe-meta', 'cvibe-remind', 'cvibe-sync'].forEach(k => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
+      if (window.CVPhotos) await CVPhotos.clear().catch(() => {});
+      S.photos.forEach(p => URL.revokeObjectURL(p.url)); S.photos = []; S.sel = null;
+      saveCal(); saveCampaigns(); savePrefs();
+    } else {
+      await restorePhotos();
+      try { S.campaigns = JSON.parse(localStorage.getItem('cvibe-campaigns') || '[]'); } catch (e) { S.campaigns = []; }
+      try { const pr = JSON.parse(localStorage.getItem('cvibe-prefs') || 'null'); if (pr) S.prefs = CVSched.normalizePrefs(pr); } catch (e) { /* ignore */ }
+      try { const meta = JSON.parse(localStorage.getItem('cvibe-meta') || 'null'); if (meta) { S.kitAt = meta.kitAt || ''; S.prefsAt = meta.prefsAt || ''; S.settingsAt = meta.settingsAt || ''; S.tombstones = meta.tombstones || {}; } } catch (e) { /* ignore */ }
+      try { const rm = JSON.parse(localStorage.getItem('cvibe-remind') || 'null'); if (rm) S.remind = rm; } catch (e) { /* ignore */ }
+    }
+    S.kit = normalizeKit(saved && saved.colors ? saved : blankKit()); if (!saved) S.kit.source = 'starter'; renderKit();
+    $('#kitStatus').classList.toggle('ok', !!saved); if (!saved) $('#kitStatus').textContent = 'Starter · import yours';
+    const ho = readHandoff(); if (ho) { history.replaceState(null, '', location.pathname + location.search); if (ho.error) setMsg('#kitMsg', ho.error, 'err'); else setKit(ho, `Brand kit received from Your Visual Vibe: ${ho.biz || 'your brand'}. Edit anything below.`); }
+    S.serverMode = 'browser';
+    $('#genMode').textContent = modeLabel(); renderPrefRows($('#prefRows')); initSync(); redraw(); remindTick(); setInterval(remindTick, 30000);
+    window.__cv = { S, parseKit, setKit, regen, showView, loadIntoCreate, runCampaign, renderCal, slideSpec, specFromSnap, snapshotState, applyState, planCamp, remindTick, openSked, downloadIcs };
+  }
+  boot();
+})();

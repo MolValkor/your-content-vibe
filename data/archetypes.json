@@ -1,0 +1,473 @@
+{
+ "Innocent": {
+  "oneLine": "Hopeful, honest and pure-hearted, helping people feel safe and good about themselves.",
+  "desire": "Safety",
+  "desireLine": "to feel safe and to see everyone happy",
+  "motto": "Life is simple, and simplicity is elegant.",
+  "voice": [
+   "optimistic",
+   "honest",
+   "humble"
+  ],
+  "voiceNote": "Keep it simple, honest and positive. Trust is earned gently, and guilt, fear or negative messages push this audience away.",
+  "use": [
+   "simple",
+   "pure",
+   "gentle",
+   "fresh",
+   "honest",
+   "feel good"
+  ],
+  "avoid": [
+   "guilt",
+   "fear of missing out",
+   "complicated",
+   "harsh",
+   "shame"
+  ],
+  "lines": [
+   "Good things are still possible, and they can be simple.",
+   "You deserve to feel light again.",
+   "Come as you are. It's all going to be okay."
+  ],
+  "industries": [
+   "beauty and skincare",
+   "organic products",
+   "cleaning",
+   "fresh food"
+  ],
+  "message": "The purest, most wholesome things in life are the ones worth having."
+ },
+ "Everyman": {
+  "oneLine": "Friendly and down-to-earth, so everyone feels they belong.",
+  "desire": "Belonging",
+  "desireLine": "to belong and feel connected",
+  "motto": "You're just like me, and I'm just like you.",
+  "voice": [
+   "friendly",
+   "humble",
+   "authentic"
+  ],
+  "voiceNote": "Talk like a good neighbor: honest, humble, warm and inclusive. Skip anything elitist or “we're better than you.”",
+  "use": [
+   "together",
+   "real",
+   "welcome",
+   "everyday",
+   "community",
+   "come as you are"
+  ],
+  "avoid": [
+   "elite",
+   "exclusive",
+   "guru",
+   "only for the chosen few",
+   "fancy"
+  ],
+  "lines": [
+   "You belong here, just as you are.",
+   "Real people, real life, no pretending.",
+   "We're in this together."
+  ],
+  "industries": [
+   "home and family life",
+   "comfort food",
+   "everyday clothing",
+   "family cars"
+  ],
+  "message": "When we treat each other with honesty and kindness, we can all live well together."
+ },
+ "Hero": {
+  "oneLine": "Courageous and determined, helping people rise to a challenge and win.",
+  "desire": "Mastery",
+  "desireLine": "to prove their worth through courage and skill",
+  "motto": "Where there's a will, there's a way.",
+  "voice": [
+   "honest",
+   "candid",
+   "brave"
+  ],
+  "voiceNote": "Inspire and empower. Speak directly and confidently about the challenge, and make people feel capable of rising to it.",
+  "use": [
+   "strong",
+   "rise",
+   "courage",
+   "commit",
+   "achieve",
+   "you can"
+  ],
+  "avoid": [
+   "maybe",
+   "fragile",
+   "give up",
+   "passive",
+   "easy fix"
+  ],
+  "lines": [
+   "You're stronger than you think.",
+   "Hard things are how you grow.",
+   "Show up today, and keep showing up."
+  ],
+  "industries": [
+   "sportswear",
+   "sports equipment",
+   "outdoor gear",
+   "emergency and trade services"
+  ],
+  "message": "We can make the world better, and we have the grit to do it."
+ },
+ "Outlaw": {
+  "oneLine": "Breaks the rules and challenges the status quo, inspiring people to break free.",
+  "desire": "Revolution",
+  "desireLine": "liberation from rules and the status quo",
+  "motto": "Rules are made to be broken.",
+  "voice": [
+   "disruptive",
+   "rebellious",
+   "combative"
+  ],
+  "voiceNote": "Show you see the world the way they do. Treat the status quo as the common enemy, skip formal language and write with grit and attitude.",
+  "use": [
+   "break free",
+   "rewrite",
+   "unapologetic",
+   "your own way",
+   "radical",
+   "no rules"
+  ],
+  "avoid": [
+   "standard",
+   "conventional",
+   "play it safe",
+   "polite filler",
+   "one-size-fits-all"
+  ],
+  "lines": [
+   "You were never meant to fit the mold.",
+   "The rules were written by someone else. Write your own.",
+   "Stop asking for permission."
+  ],
+  "industries": [
+   "motorcycles",
+   "alternative fashion",
+   "body art",
+   "tools"
+  ],
+  "message": "You don't have to settle for how things are. Ask for more and go get it."
+ },
+ "Explorer": {
+  "oneLine": "Adventurous and free-spirited, inviting people to discover something new.",
+  "desire": "Freedom",
+  "desireLine": "freedom and discovery",
+  "motto": "Don't fence me in.",
+  "voice": [
+   "exciting",
+   "fearless",
+   "daring"
+  ],
+  "voiceNote": "Challenge them. Invite them beyond the limits of everyday life, celebrate the open and unknown, and never sound confined or ordinary.",
+  "use": [
+   "explore",
+   "discover",
+   "wild",
+   "free",
+   "beyond",
+   "open"
+  ],
+  "avoid": [
+   "stuck",
+   "settle",
+   "routine",
+   "small",
+   "confined"
+  ],
+  "lines": [
+   "There's more out there for you.",
+   "Go further than the map.",
+   "The best version of your life starts with one brave step out."
+  ],
+  "industries": [
+   "extreme sports",
+   "outdoor equipment",
+   "SUVs",
+   "adventure travel"
+  ],
+  "message": "You only get one life, so get out there and make it count."
+ },
+ "Creator": {
+  "oneLine": "Imaginative and original, helping people create and express themselves.",
+  "desire": "Innovation",
+  "desireLine": "to create something original with lasting value",
+  "motto": "If it can be imagined, it can be created.",
+  "voice": [
+   "inspirational",
+   "daring",
+   "provocative"
+  ],
+  "voiceNote": "Celebrate the creative process and invite self-expression. Spark imagination and give people the freedom and tools to make something their own.",
+  "use": [
+   "create",
+   "imagine",
+   "original",
+   "craft",
+   "express",
+   "make"
+  ],
+  "avoid": [
+   "generic",
+   "copy",
+   "cookie-cutter",
+   "by the book",
+   "ordinary"
+  ],
+  "lines": [
+   "If you can imagine it, you can make it.",
+   "Your ideas deserve to exist.",
+   "Make something only you could make."
+  ],
+  "industries": [
+   "arts",
+   "design",
+   "technology",
+   "marketing",
+   "writing"
+  ],
+  "message": "Possibility is everywhere, and a free imagination finds what's original."
+ },
+ "Ruler": {
+  "oneLine": "Confident and in control, creating order, quality and lasting success.",
+  "desire": "Control",
+  "desireLine": "control, prosperity and success",
+  "motto": "Power isn't everything, it's the only thing.",
+  "voice": [
+   "commanding",
+   "refined",
+   "articulate"
+  ],
+  "voiceNote": "Reaffirm power, status and respect. Speak with polished authority and make people feel part of an exclusive, high-quality circle; mass-market messages fall flat.",
+  "use": [
+   "premium",
+   "excellence",
+   "lead",
+   "mastery",
+   "exclusive",
+   "elevated"
+  ],
+  "avoid": [
+   "cheap",
+   "messy",
+   "maybe",
+   "bargain",
+   "casual slang"
+  ],
+  "lines": [
+   "Build something that lasts.",
+   "Calm, clear and in control.",
+   "Excellence is a habit, not an accident."
+  ],
+  "industries": [
+   "luxury cars",
+   "watches",
+   "hotels",
+   "formalwear",
+   "any premium, high-quality brand"
+  ],
+  "message": "You've earned your success. Reward your excellence and your achievements."
+ },
+ "Magician": {
+  "oneLine": "Visionary and transformative, making change feel magical and possible.",
+  "desire": "Power",
+  "desireLine": "the power to transform and make dreams real",
+  "motto": "It can happen.",
+  "voice": [
+   "mystical",
+   "informed",
+   "reassuring"
+  ],
+  "voiceNote": "Speak to the transformation: lost to found, worn out to refreshed, unsure to confident. Make the change feel possible and a little magical, while staying reassuring.",
+  "use": [
+   "transform",
+   "magic",
+   "possible",
+   "awaken",
+   "vision",
+   "shift"
+  ],
+  "avoid": [
+   "ordinary",
+   "impossible",
+   "dull",
+   "literal",
+   "by the numbers"
+  ],
+  "lines": [
+   "Change is closer than you think.",
+   "What feels impossible today can be ordinary tomorrow.",
+   "Small shifts create big transformations."
+  ],
+  "industries": [
+   "entertainment",
+   "beauty",
+   "relaxation and well-being",
+   "health"
+  ],
+  "message": "Tomorrow can be brighter than today, and your dreams can come true if you believe."
+ },
+ "Lover": {
+  "oneLine": "Warm, sensual and devoted, helping people feel wanted, connected and beautiful.",
+  "desire": "Intimacy",
+  "desireLine": "closeness, intimacy and being desired",
+  "motto": "I only have eyes for you.",
+  "voice": [
+   "sensual",
+   "empathetic",
+   "soothing"
+  ],
+  "voiceNote": "Make people feel attractive and wanted. Use rich, sensory language and imagery that speaks to sight, scent, taste and touch.",
+  "use": [
+   "beautiful",
+   "indulge",
+   "savor",
+   "close",
+   "desire",
+   "nourish"
+  ],
+  "avoid": [
+   "clinical",
+   "cold",
+   "cheap",
+   "rushed",
+   "generic"
+  ],
+  "lines": [
+   "You're allowed to want beautiful things.",
+   "Feel everything. Love it all.",
+   "Every detail is a chance to delight."
+  ],
+  "industries": [
+   "fragrance",
+   "cosmetics",
+   "wine",
+   "indulgent food and travel"
+  ],
+  "message": "Your beauty is impossible to ignore."
+ },
+ "Caregiver": {
+  "oneLine": "Nurturing and protective, making people feel safe and cared for.",
+  "desire": "Service",
+  "desireLine": "to protect and care for others",
+  "motto": "Love your neighbor as yourself.",
+  "voice": [
+   "caring",
+   "warm",
+   "reassuring"
+  ],
+  "voiceNote": "Be warm, thoughtful and generous. Make people feel safe, supported and cared for, with a gentle tone that is never pushy.",
+  "use": [
+   "support",
+   "care",
+   "gentle",
+   "safe",
+   "nurture",
+   "you're not alone"
+  ],
+  "avoid": [
+   "harsh",
+   "pushy",
+   "hustle",
+   "no excuses",
+   "cold"
+  ],
+  "lines": [
+   "You don't have to carry it all alone.",
+   "Rest is part of the work.",
+   "You're safe here."
+  ],
+  "industries": [
+   "health and aged care",
+   "nonprofits",
+   "hospitals",
+   "education"
+  ],
+  "message": "Everyone deserves care, and we can each give our best to one another."
+ },
+ "Jester": {
+  "oneLine": "Playful and joyful, helping people lighten up and enjoy the moment.",
+  "desire": "Enjoyment",
+  "desireLine": "fun, pleasure and living in the moment",
+  "motto": "If I can't dance, I'm not part of it.",
+  "voice": [
+   "fun-loving",
+   "playful",
+   "optimistic"
+  ],
+  "voiceNote": "Keep it light, playful and positive. Make people smile or laugh, with good timing and the right context.",
+  "use": [
+   "play",
+   "joy",
+   "fun",
+   "light",
+   "delight",
+   "laugh"
+  ],
+  "avoid": [
+   "solemn",
+   "heavy",
+   "stern",
+   "guilt",
+   "complicated"
+  ],
+  "lines": [
+   "Life's too short to take it all so seriously.",
+   "Joy is a perfectly good reason.",
+   "Laugh first. Figure it out later."
+  ],
+  "industries": [
+   "candy and treats",
+   "beer",
+   "children's services",
+   "professional services with a playful edge"
+  ],
+  "message": "Life is short, so let your hair down and enjoy it."
+ },
+ "Sage": {
+  "oneLine": "Wise and thoughtful, helping people understand what's really going on.",
+  "desire": "Understanding",
+  "desireLine": "truth, knowledge and understanding",
+  "motto": "The truth will set you free.",
+  "voice": [
+   "knowledgeable",
+   "assured",
+   "guiding"
+  ],
+  "voiceNote": "Respect people's intelligence. Use thoughtful, well-researched, accurate language with depth, and never dumb things down.",
+  "use": [
+   "understand",
+   "insight",
+   "research",
+   "wisdom",
+   "learn",
+   "why it works"
+  ],
+  "avoid": [
+   "woo without explanation",
+   "hype",
+   "miracle",
+   "trust me",
+   "secret trick"
+  ],
+  "lines": [
+   "Understanding changes everything.",
+   "Ask better questions and the answers follow.",
+   "The truth is simpler than it looks."
+  ],
+  "industries": [
+   "media and news",
+   "schools and universities",
+   "education",
+   "consultancies",
+   "search engines"
+  ],
+  "message": "Learning lights the way, and wisdom is where the answers are."
+ }
+}

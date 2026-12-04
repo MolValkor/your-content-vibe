@@ -1,0 +1,816 @@
+[
+ {
+  "family": "Playfair Display",
+  "category": "Serif",
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Bodoni Moda",
+  "category": "Serif",
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "DM Serif Display",
+  "category": "Serif",
+  "weights": [
+   400
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Fraunces",
+  "category": "Serif",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "roles": [
+   "headline",
+   "body"
+  ]
+ },
+ {
+  "family": "Cormorant Garamond",
+  "category": "Serif",
+  "weights": [
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "roles": [
+   "headline",
+   "accent"
+  ]
+ },
+ {
+  "family": "Cinzel",
+  "category": "Serif",
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Marcellus",
+  "category": "Serif",
+  "weights": [
+   400
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Prata",
+  "category": "Serif",
+  "weights": [
+   400
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Instrument Serif",
+  "category": "Serif",
+  "weights": [
+   400
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Gloock",
+  "category": "Serif",
+  "weights": [
+   400
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Young Serif",
+  "category": "Serif",
+  "weights": [
+   400
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Gilda Display",
+  "category": "Serif",
+  "weights": [
+   400
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Abril Fatface",
+  "category": "Display",
+  "weights": [
+   400
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Yeseva One",
+  "category": "Display",
+  "weights": [
+   400
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Bebas Neue",
+  "category": "Sans Serif",
+  "weights": [
+   400
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Anton",
+  "category": "Sans Serif",
+  "weights": [
+   400
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Oswald",
+  "category": "Sans Serif",
+  "weights": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Archivo Black",
+  "category": "Sans Serif",
+  "weights": [
+   400
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Syne",
+  "category": "Sans Serif",
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "roles": [
+   "headline",
+   "accent"
+  ]
+ },
+ {
+  "family": "Unbounded",
+  "category": "Sans Serif",
+  "weights": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "roles": [
+   "headline",
+   "accent"
+  ]
+ },
+ {
+  "family": "Space Grotesk",
+  "category": "Sans Serif",
+  "weights": [
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "roles": [
+   "headline",
+   "body"
+  ]
+ },
+ {
+  "family": "Bricolage Grotesque",
+  "category": "Sans Serif",
+  "weights": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Italiana",
+  "category": "Sans Serif",
+  "weights": [
+   400
+  ],
+  "roles": [
+   "headline",
+   "accent"
+  ]
+ },
+ {
+  "family": "Josefin Sans",
+  "category": "Sans Serif",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "roles": [
+   "headline",
+   "body"
+  ]
+ },
+ {
+  "family": "Poppins",
+  "category": "Sans Serif",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "roles": [
+   "headline",
+   "body"
+  ]
+ },
+ {
+  "family": "Outfit",
+  "category": "Sans Serif",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "roles": [
+   "headline",
+   "body"
+  ]
+ },
+ {
+  "family": "Raleway",
+  "category": "Sans Serif",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "roles": [
+   "headline",
+   "body"
+  ]
+ },
+ {
+  "family": "Fredoka",
+  "category": "Sans Serif",
+  "weights": [
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Comfortaa",
+  "category": "Display",
+  "weights": [
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Tenor Sans",
+  "category": "Sans Serif",
+  "weights": [
+   400
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Forum",
+  "category": "Display",
+  "weights": [
+   400
+  ],
+  "roles": [
+   "headline"
+  ]
+ },
+ {
+  "family": "Inter",
+  "category": "Sans Serif",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "DM Sans",
+  "category": "Sans Serif",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900,
+   1000
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "Work Sans",
+  "category": "Sans Serif",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "Karla",
+  "category": "Sans Serif",
+  "weights": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "Mulish",
+  "category": "Sans Serif",
+  "weights": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900,
+   1000
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "Nunito",
+  "category": "Sans Serif",
+  "weights": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900,
+   1000
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "Lato",
+  "category": "Sans Serif",
+  "weights": [
+   100,
+   300,
+   400,
+   700,
+   900
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "Source Sans 3",
+  "category": "Sans Serif",
+  "weights": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "IBM Plex Sans",
+  "category": "Sans Serif",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "Manrope",
+  "category": "Sans Serif",
+  "weights": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "Figtree",
+  "category": "Sans Serif",
+  "weights": [
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "Jost",
+  "category": "Sans Serif",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "Libre Franklin",
+  "category": "Sans Serif",
+  "weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "Quicksand",
+  "category": "Sans Serif",
+  "weights": [
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "Lora",
+  "category": "Serif",
+  "weights": [
+   400,
+   500,
+   600,
+   700
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "EB Garamond",
+  "category": "Serif",
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "Libre Baskerville",
+  "category": "Serif",
+  "weights": [
+   400,
+   500,
+   600,
+   700
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "Crimson Pro",
+  "category": "Serif",
+  "weights": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "Spectral",
+  "category": "Serif",
+  "weights": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "Alegreya",
+  "category": "Serif",
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "roles": [
+   "body"
+  ]
+ },
+ {
+  "family": "Caveat",
+  "category": "Handwriting",
+  "weights": [
+   400,
+   500,
+   600,
+   700
+  ],
+  "roles": [
+   "accent"
+  ]
+ },
+ {
+  "family": "Pinyon Script",
+  "category": "Handwriting",
+  "weights": [
+   400
+  ],
+  "roles": [
+   "accent"
+  ]
+ },
+ {
+  "family": "Dancing Script",
+  "category": "Handwriting",
+  "weights": [
+   400,
+   500,
+   600,
+   700
+  ],
+  "roles": [
+   "accent"
+  ]
+ },
+ {
+  "family": "Allura",
+  "category": "Handwriting",
+  "weights": [
+   400
+  ],
+  "roles": [
+   "accent"
+  ]
+ },
+ {
+  "family": "Reenie Beanie",
+  "category": "Handwriting",
+  "weights": [
+   400
+  ],
+  "roles": [
+   "accent"
+  ]
+ },
+ {
+  "family": "Cinzel Decorative",
+  "category": "Display",
+  "weights": [
+   400,
+   700,
+   900
+  ],
+  "roles": [
+   "accent"
+  ]
+ },
+ {
+  "family": "Amatic SC",
+  "category": "Handwriting",
+  "weights": [
+   400,
+   700
+  ],
+  "roles": [
+   "accent"
+  ]
+ }
+]

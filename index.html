@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your Content Vibe · Content Creation Studio</title>
+<base href="/your-content-vibe/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%2315100c%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%279%27 fill=%27none%27 stroke=%27%23caac81%27 stroke-width=%273%27/%3E%3Cpath d=%27M16 7a9 9 0 0 0 0 18z%27 fill=%27%23caac81%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="hub" role="banner">
+  <div class="hub-in">
+    <div class="hub-brand"><span class="hub-mark" aria-hidden="true">◐</span><div><b>Becca Laurito</b><small>Business Hub</small></div></div>
+    <nav class="hub-nav" aria-label="Hub programs">
+      <a href="https://findyourfrequency.io" target="_blank" rel="noopener"><span>Find Your Frequency</span><small>Know your story &amp; message</small></a>
+      <a href="https://yourvisualvibe.com" target="_blank" rel="noopener"><span>Your Visual Vibe</span><small>Colors, fonts &amp; look</small></a>
+      <a class="here" href="#" aria-current="page"><span>Your Content Vibe</span><small>Content Creation Studio</small></a>
+    </nav>
+    <div class="hub-end">
+      <span class="sync-ind off" id="syncBtn" title="Account sync is coming soon. Your kit, photos and calendar stay on this device.">
+        <span class="dot" id="syncDot" aria-hidden="true"></span>
+        <span id="syncLbl">On this device</span>
+      </span>
+      <span class="badge proto" title="This is an early prototype">Prototype</span>
+    </div>
+  </div>
+</header>
+
+<main class="app">
+  <section class="left" aria-label="Setup">
+    <details class="card" id="cardKit" open>
+      <summary><span class="step">1</span><h2>Brand kit</h2><span id="kitStatus" class="status">Not loaded</span></summary>
+      <div class="card-body">
+        <p class="hint">Bring in your Visual Vibe details: colors, fonts, archetypes and voice words. Then tweak anything.</p>
+        <div class="row wrap">
+          <label class="btn" for="kitFile">Upload Visual Vibe file</label><input id="kitFile" type="file" accept=".json,.txt,application/json,text/plain" hidden>
+          <button class="btn ghost" id="kitPasteToggle" type="button">Paste export</button>
+          <button class="btn gold" id="kitSample" type="button">Use sample kit</button>
+        </div>
+        <div id="pasteBox" hidden>
+          <textarea id="kitPaste" rows="5" placeholder="Paste the Visual Vibe “Export JSON”, or the “Copy brand kit” text."></textarea>
+          <div class="row"><button class="btn gold sm" id="kitPasteGo" type="button">Import</button><span id="pasteMsg" class="msg" role="status"></span></div>
+        </div>
+        <div id="kitMsg" class="msg" role="status"></div>
+        <div class="grid2">
+          <label>Business name<input id="kBiz" type="text" autocomplete="off"></label>
+          <label>Handle<input id="kHandle" type="text" placeholder="yourbrand" autocomplete="off"></label>
+        </div>
+        <label>What you offer<input id="kOffer" type="text" placeholder="e.g. Reiki sessions and energy healing for busy moms" autocomplete="off"></label>
+        <div class="grid2">
+          <label>Primary archetype<select id="kPrimary"></select></label>
+          <label>Secondary archetype<select id="kSecondary"></select></label>
+        </div>
+        <label>Brand voice words <small>(comma separated)</small><input id="kVoice" type="text" autocomplete="off"></label>
+        <label>Words to avoid <small>(comma separated)</small><input id="kAvoid" type="text" autocomplete="off"></label>
+        <h3>Colors</h3>
+        <div id="colorRows" class="colors"></div>
+        <button class="btn ghost sm" id="addColor" type="button">+ Add color</button>
+        <h3>Fonts</h3>
+        <div class="fonts">
+          <label>Headline<span class="fpair"><select id="fHeadFam"></select><select id="fHeadW"></select></span></label>
+          <label>Body<span class="fpair"><select id="fBodyFam"></select><select id="fBodyW"></select></span></label>
+          <label>Accent<span class="fpair"><select id="fAccFam"></select><select id="fAccW"></select></span></label>
+        </div>
+        <div class="row wrap top">
+          <button class="btn ghost sm" id="kitSave" type="button">Download kit (.json)</button>
+          <button class="btn ghost sm" id="kitReset" type="button">Clear</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="card" id="cardPhoto" open>
+      <summary><span class="step">2</span><h2>Photos</h2><span id="photoStatus" class="status">None yet</span></summary>
+      <div class="card-body">
+        <div id="drop" class="drop" tabindex="0" role="button" aria-label="Add photos: drop files here or press Enter to browse">
+          <div class="drop-i">⬆</div>
+          <div><b>Drop photos here</b><br><span>or click to browse · JPG, PNG, WebP · stays on your device</span></div>
+          <input id="photoFile" type="file" accept="image/*" multiple hidden>
+        </div>
+        <div id="thumbs" class="thumbs" aria-label="Your photos"></div>
+        <div class="row wrap"><button class="btn ghost sm" id="photoSample" type="button">Use sample photos</button><span id="photoMsg" class="msg" role="status"></span></div>
+      </div>
+    </details>
+
+    <details class="card" id="cardWm">
+      <summary><span class="step">3</span><h2>Logo &amp; watermark</h2><span id="wmStatus" class="status">Off</span></summary>
+      <div class="card-body">
+        <div class="grid2">
+          <label>Show<select id="wmMode"><option value="none">Nothing</option><option value="handle">My @handle</option><option value="name">Business name</option><option value="logo">My logo</option></select></label>
+          <label>Position<select id="wmPos"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="bc">Bottom center</option><option value="tr">Top right</option><option value="tl">Top left</option></select></label>
+        </div>
+        <div class="row wrap"><label class="btn ghost sm" for="logoFile">Upload logo (PNG with transparent background works best)</label><input id="logoFile" type="file" accept="image/*" hidden><span id="logoMsg" class="msg"></span></div>
+        <div class="grid2">
+          <label>Size<input id="wmSize" type="range" min="0.6" max="2.2" step="0.05" value="1"></label>
+          <label>Opacity<input id="wmOp" type="range" min="0.3" max="1" step="0.05" value="0.85"></label>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="right" aria-label="Studio">
+    <div class="titlebar">
+      <div><h1>Your Content Vibe</h1><div class="tag">Content Creation Studio</div></div>
+      <div id="viewTabs" class="vtabs" role="tablist" aria-label="Studio sections">
+        <button type="button" role="tab" data-view="create" aria-selected="true">✦ Create</button>
+        <button type="button" role="tab" data-view="ideas" aria-selected="false">💡 Ideas</button>
+        <button type="button" role="tab" data-view="campaign" aria-selected="false">🗂 Campaign</button>
+        <button type="button" role="tab" data-view="calendar" aria-selected="false">🗓 Calendar <span id="calCount" class="count"></span></button>
+      </div>
+    </div>
+
+    <!-- CREATE -->
+    <div id="view-create" class="view">
+      <div class="create-grid">
+        <div class="card ctl">
+          <div class="card-body">
+            <div id="platTabs" class="tabs" role="tablist" aria-label="Platform"></div>
+            <div id="fmtChips" class="chips" aria-label="Format"></div>
+            <label>What's this post about?<textarea id="topic" rows="2" placeholder="e.g. 3 ways to calm your nervous system before bed"></textarea></label>
+            <div class="grid2">
+              <label>Post type<select id="goal">
+                <option value="educate">Teach something</option><option value="tip">Quick tip</option><option value="promote">Promote my offer</option>
+                <option value="story">Share a story</option><option value="testimonial">Client love</option><option value="announce">Announcement</option></select></label>
+              <label>Call to action <small>(optional)</small><input id="cta" type="text" placeholder="Book your spot"></label>
+            </div>
+            <div class="row wrap">
+              <button class="btn gold" id="genBtn" type="button">✦ Write my post text</button>
+              <button class="btn ghost" id="regenBtn" type="button" disabled>Another version</button>
+              <label class="chk"><input id="emoji" type="checkbox" checked> Emoji</label>
+            </div>
+            <h3>Design</h3>
+            <label>Layout<select id="layout"></select></label>
+            <div id="frameBox" class="grid2" hidden>
+              <label>Carousel frames<select id="frames"><option>3</option><option selected>4</option><option>5</option></select></label>
+              <span></span>
+            </div>
+            <div class="grid2">
+              <label>Photo zoom<input id="zoom" type="range" min="1" max="2.5" step="0.05" value="1"></label>
+              <label>Photo focus ↔<input id="panX" type="range" min="0" max="100" step="1" value="50"></label>
+            </div>
+            <label>Photo focus ↕<input id="panY" type="range" min="0" max="100" step="1" value="50"></label>
+            <label class="chk"><input id="safe" type="checkbox"> Show story safe zones (not in download)</label>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="stage">
+            <div class="stage-bar">
+              <div><b id="sizeLbl">Instagram · Feed 1:1</b> <span id="sizePx" class="muted"></span></div>
+              <div class="row wrap">
+                <button class="btn ghost sm" id="copyAll" type="button">Copy all text</button>
+                <button class="btn ghost sm" id="addCal" type="button">+ Calendar</button>
+                <button class="btn gold" id="dlBtn" type="button">⬇ Download PNG</button>
+              </div>
+            </div>
+            <div class="canvas-wrap"><canvas id="cv" width="1080" height="1080" aria-label="Post preview"></canvas></div>
+            <div id="slideBar" class="slidebar" hidden>
+              <div id="slideTabs" class="chips"></div>
+              <button class="btn ghost sm" id="dlSlides" type="button">⬇ All slides (numbered PNGs, ZIP)</button>
+            </div>
+            <div id="slideEdit" class="slide-edit" hidden></div>
+            <div class="muted center" id="stageHint"></div>
+          </div>
+          <div class="textcard">
+            <div class="tc-head"><h2>Your text</h2><span id="genMode" class="badge mock" title="The text is built from brand-voice templates. A real AI writer comes later.">Mock writer · offline demo</span></div>
+            <div class="grid3">
+              <label>On-image headline<input id="tHead" type="text"></label>
+              <label>Sub-line<input id="tSub" type="text"></label>
+              <label>Button / CTA<input id="tCta" type="text"></label>
+            </div>
+            <div id="ytFields" hidden><label>YouTube title <small id="titleCount"></small><input id="tTitle" type="text"></label></div>
+            <label><span id="capLbl">Caption</span><textarea id="tCap" rows="8"></textarea></label>
+            <div id="ytTags" hidden><label>Tags <small>(comma separated)</small><input id="tTags" type="text"></label></div>
+            <div id="voiceCheck" class="vc" aria-live="polite"></div>
+            <ul id="notes" class="notes"></ul>
+            <div class="row wrap">
+              <button class="btn ghost sm" id="copyCap" type="button">Copy caption</button>
+              <button class="btn ghost sm" id="copyTitle" type="button" hidden>Copy title</button>
+              <button class="btn ghost sm" id="copyTags" type="button" hidden>Copy tags</button>
+              <span id="copyMsg" class="msg" role="status"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IDEAS -->
+    <div id="view-ideas" class="view" hidden>
+      <div class="card"><div class="card-body">
+        <div class="row wrap between">
+          <div><h2>Content pillars &amp; ideas</h2><p class="hint">Ideas built from your offer, archetypes and voice. Pick one and it becomes a post with one click.</p></div>
+          <div class="row wrap">
+            <label class="inl">Pillars<select id="pillarN"><option>3</option><option>4</option><option selected>5</option></select></label>
+            <button class="btn gold" id="ideasGo" type="button">✦ Get ideas</button>
+          </div>
+        </div>
+        <div id="ideasOut" class="pillars"><p class="empty">Press “Get ideas” to see pillars based on your brand kit.</p></div>
+      </div></div>
+    </div>
+
+    <!-- CAMPAIGN -->
+    <div id="view-campaign" class="view" hidden>
+      <div class="card"><div class="card-body">
+        <h2>Campaign mode</h2><p class="hint">One idea or offer becomes a 5 to 7 day set of posts across your platforms, each with its own design and caption.</p>
+        <div class="camp-form">
+          <label class="wide">Your idea or offer<input id="cIdea" type="text" placeholder="e.g. Spring Energy Reset circle"></label>
+          <label>Days<select id="cDays"><option>5</option><option>6</option><option selected>7</option></select></label>
+          <label>Start date<input id="cStart" type="date"></label>
+          <label>Call to action <small>(optional)</small><input id="cCta" type="text" placeholder="Join the circle"></label>
+          <fieldset class="plats"><legend>Platforms</legend>
+            <label class="chk"><input type="checkbox" name="cPlat" value="instagram" checked> Instagram</label>
+            <label class="chk"><input type="checkbox" name="cPlat" value="tiktok" checked> TikTok</label>
+            <label class="chk"><input type="checkbox" name="cPlat" value="youtube" checked> YouTube</label>
+            <label class="chk"><input type="checkbox" name="cPlat" value="facebook" checked> Facebook</label>
+          </fieldset>
+          <div class="row wrap"><button class="btn gold" id="campGo" type="button">✦ Build my campaign</button><button class="btn ghost" id="campAgain" type="button" disabled>Another version</button></div>
+        </div>
+        <div id="campBar" class="camp-bar" hidden>
+          <div><b id="campTitle"></b> <span id="campMsg" class="msg" role="status"></span></div>
+          <div class="row wrap">
+            <button class="btn gold sm" id="campSked" type="button">🗓 Schedule this campaign</button>
+            <button class="btn ghost" id="campZip" type="button">⬇ Export all (ZIP)</button>
+          </div>
+        </div>
+        <div id="campOut" class="camp-grid"></div>
+      </div></div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div id="view-calendar" class="view" hidden>
+      <div class="card"><div class="card-body">
+        <div class="row wrap between">
+          <div class="row wrap"><button class="btn ghost sm" id="calPrev" type="button" aria-label="Previous">‹</button><h2 id="calTitle" class="cal-title">Month</h2><button class="btn ghost sm" id="calNext" type="button" aria-label="Next">›</button><button class="btn ghost sm" id="calToday" type="button">Today</button></div>
+          <div class="row wrap">
+            <div class="chips" role="group" aria-label="Calendar view"><button class="chip" id="calMonth" type="button" aria-pressed="true">Month</button><button class="chip" id="calWeek" type="button" aria-pressed="false">Week</button></div>
+            <button class="btn ghost sm" id="calAdd" type="button">+ Add item</button>
+            <button class="btn ghost sm" id="calIcs" type="button">⬇ Calendar (.ics)</button>
+            <button class="btn gold sm" id="calCsv" type="button">⬇ Export CSV</button>
+          </div>
+        </div>
+        <p class="hint">Drag items between days. Photos and designs stay on this device, so a scheduled post redraws with its original photo and layout. Export a calendar file for reminders in Google, Apple or Outlook.</p>
+        <div id="duePanel" class="due" hidden></div>
+        <details class="prefs" id="calPrefs"><summary>Posting days &amp; times</summary>
+          <p class="hint">Used when you schedule a campaign. You can still drag any post to another day afterwards.</p>
+          <div id="prefRows" class="pref-rows"></div>
+        </details>
+        <div id="calGrid" class="cal"></div>
+      </div></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="calDlg" class="dlg" aria-labelledby="calDlgTitle">
+  <form method="dialog" id="calForm">
+    <h2 id="calDlgTitle">Calendar item</h2>
+    <div class="grid2"><label>Date<input id="dDate" type="date" required></label><label>Time <small>(optional)</small><input id="dTime" type="time"></label></div>
+    <div class="grid2"><label>Platform<select id="dPlat"></select></label><label>Status<select id="dStatus"><option value="idea">Idea</option><option value="draft">Draft</option><option value="ready">Ready</option><option value="posted">Posted</option></select></label></div>
+    <label>Headline / title<input id="dHead" type="text"></label>
+    <label>Caption / notes<textarea id="dCap" rows="6"></textarea></label>
+    <div id="dPrevWrap" class="dprev" hidden>
+      <canvas id="dPrev" width="360" height="360" aria-label="Post preview"></canvas>
+      <p id="dPhotoNote" class="msg" role="status"></p>
+    </div>
+    <div class="row wrap between"><div class="row wrap"><button class="btn ghost sm" id="dDel" type="button">Delete</button><button class="btn ghost sm" id="dOpen" type="button">Open in Create</button><button class="btn ghost sm" id="dIcs" type="button">⬇ This post (.ics)</button></div>
+      <div class="row"><button class="btn ghost" value="cancel" type="submit" formnovalidate>Cancel</button><button class="btn gold" id="dSave" value="save" type="submit">Save</button></div></div>
+  </form>
+</dialog>
+
+<dialog id="skedDlg" class="dlg sked" aria-labelledby="skedTitle">
+  <form method="dialog" id="skedForm">
+    <h2 id="skedTitle">Schedule this campaign</h2>
+    <p class="hint">Each post is placed on that platform’s best days, starting from the date you pick. You can edit the days and times below — they’re saved for next time.</p>
+    <label>Start date<input id="skedStart" type="date" required></label>
+    <div id="skedPrefs" class="pref-rows"></div>
+    <p id="skedReplace" class="hint" hidden></p>
+    <label class="chk" id="skedRepLab" hidden><input id="skedReplaceCb" type="checkbox"> Replace existing posts from this campaign</label>
+    <h3>Preview</h3>
+    <div id="skedPrev" class="sked-prev"></div>
+    <p id="skedMsg" class="msg" role="status"></p>
+    <div class="row wrap between">
+      <button class="btn ghost" value="cancel" type="submit" formnovalidate>Cancel</button>
+      <button class="btn gold" id="skedGo" type="button">Add posts to calendar</button>
+    </div>
+  </form>
+</dialog>
+
+
+
+<footer class="foot">Preview / prototype — Your Content Vibe v3, a static demo on Zach's dev site. Photos, kit and calendar stay in this browser. Text is a labeled mock writer. Account sync is coming soon. Not the live product.</footer>
+<script src="generator.js"></script>
+<script src="render.js"></script>
+<script src="zip.js"></script>
+<script src="schedule.js"></script>
+<script src="ics.js"></script>
+<script src="photodb.js"></script>
+<script src="remind.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

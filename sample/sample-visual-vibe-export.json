@@ -1,0 +1,81 @@
+{
+ "v": 1,
+ "_note": "SAMPLE Visual Vibe export (fictional business). Same top-level shape as a real Your Visual Vibe \"Export JSON\" (person, archetypes, current.palette, current.fonts). Trimmed to the fields Your Content Vibe reads.",
+ "id": "sample-wild-horizon",
+ "seed": "vv",
+ "person": {
+  "name": "Maya",
+  "biz": "Wild Horizon Coaching",
+  "offer": "Reiki sessions and energy healing for busy moms"
+ },
+ "archetypes": {
+  "primary": "Lover",
+  "secondary": "Innocent",
+  "source": "quiz"
+ },
+ "current": {
+  "palette": [
+   {
+    "id": "main",
+    "role": "main",
+    "hex": "#14562A",
+    "name": "Forest",
+    "use": "Signature color: logo, headlines and key graphics",
+    "kind": "main"
+   },
+   {
+    "id": "deep",
+    "role": "deep",
+    "hex": "#222234",
+    "name": "Midnight",
+    "use": "Dark neutral: body text",
+    "kind": "neutral"
+   },
+   {
+    "id": "accent",
+    "role": "accent",
+    "hex": "#F8A599",
+    "name": "Coral",
+    "use": "Button color: buttons and links, always readable with its button text",
+    "kind": "main"
+   },
+   {
+    "id": "support",
+    "role": "support",
+    "hex": "#5A3982",
+    "name": "Aubergine",
+    "use": "Supporting color: graphics and highlights",
+    "kind": "main"
+   },
+   {
+    "id": "light",
+    "role": "light",
+    "hex": "#F1E5D0",
+    "name": "Cream",
+    "use": "Light neutral: page backgrounds",
+    "kind": "neutral"
+   }
+  ],
+  "fonts": {
+   "headline": {
+    "family": "Fraunces",
+    "weight": 500
+   },
+   "body": {
+    "family": "Lato",
+    "weight": 400
+   },
+   "accent": {
+    "family": "Lora",
+    "weight": 600
+   }
+  },
+  "mockups": {
+   "active": "website",
+   "text": {
+    "handle": "wildhorizoncoaching",
+    "bio": "Helping you feel at home in yourself ✦ offerings · events"
+   }
+  }
+ }
+}
